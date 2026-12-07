@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Worthly – Freelance Rate Calculator",
+    "description": "Work out the hourly, daily and project rate you need to hit your income goal after taxes, expenses, holidays and unbillable time."
+  },
+  "nav": {
+    "calculator": "Calculator",
+    "blog": "Guides"
+  },
+  "hero": {
+    "title": "What should your hourly rate be?",
+    "text": "Enter the income you want, your costs and your real working time. Worthly shows the rate that covers taxes, time off and the days nobody pays you."
+  },
+  "currency": {
+    "label": "Currency",
+    "default": "USD"
+  },
+  "income": {
+    "title": "Income and costs",
+    "hint": "These are example numbers. Replace them with yours.",
+    "goal": "Monthly take-home income you want",
+    "goal_hint": "What should reach your pocket after taxes",
+    "expenses": "Monthly business costs",
+    "expenses_hint": "Internet, software, coworking, equipment",
+    "tax": "Taxes and social contributions",
+    "tax_hint": "Rough share of your profit. Ask an accountant for your real rate.",
+    "buffer": "Safety margin and savings",
+    "buffer_hint": "Added on top of your income goal to cover slow months"
+  },
+  "time": {
+    "title": "Your real working time",
+    "hint": "Not every working hour is billable. Emails, proposals and admin take time.",
+    "days": "Working days per week",
+    "days_unit": "days",
+    "hours": "Working hours per day",
+    "hours_unit": "hours",
+    "off": "Weeks off per year",
+    "off_hint": "Holidays, public holidays, sick days",
+    "off_unit": "weeks",
+    "share": "Share of time you bill for",
+    "share_hint": "The rest goes to marketing, admin and unpaid revisions"
+  },
+  "result": {
+    "hour": "Minimum hourly rate",
+    "day": "Daily rate",
+    "month": "Monthly revenue before deductions",
+    "bdays": "Billable days per year",
+    "bhours": "Billable hours per year",
+    "per_month": "/ month",
+    "seg_expenses": "Business costs",
+    "seg_tax": "Taxes",
+    "seg_net": "Your take-home",
+    "seg_buffer": "Safety margin",
+    "split_label": "Revenue breakdown"
+  },
+  "scenarios": {
+    "title": "What if you bill a different share?",
+    "hint": "Hourly rate by share of time billed. The less you bill, the higher your rate must be.",
+    "col_share": "Billable share",
+    "col_hour": "Hourly",
+    "col_day": "Daily"
+  },
+  "project": {
+    "title": "Project quote",
+    "hours": "Estimated time",
+    "hours_unit": "hours",
+    "risk": "Risk margin",
+    "formula": "{hours} h × {rate} + {risk}% risk",
+    "copy": "Copy quote summary",
+    "copied": "Copied",
+    "copy_failed": "Select the text and copy it manually",
+    "summary": "Quote\nEstimated time: {hours} hours\nPrice: {price}"
+  },
+  "note": "Required revenue = (take-home income + safety margin) ÷ (1 − tax rate) + business costs, divided by the billable days in a year. This is a pricing estimate, not tax advice.",
+  "affiliates": {
+    "title": "Tools freelancers use",
+    "disclosure": "Some links are affiliate links. We may earn a commission at no extra cost to you.",
+    "items": []
+  },
+  "blog": {
+    "title": "Freelance pricing guides",
+    "empty": "No articles yet.",
+    "read": "Read",
+    "back": "All guides",
+    "published": "Published"
+  },
+  "footer": {
+    "text": "Worthly helps freelancers price their work."
+  }
+}

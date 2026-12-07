@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "title": "Worthly – Calculateur de tarif freelance",
+    "description": "Calculez le tarif horaire, journalier et par projet dont vous avez besoin pour atteindre votre revenu cible après impôts, charges, congés et temps non facturé."
+  },
+  "nav": {
+    "calculator": "Calculateur",
+    "blog": "Guides"
+  },
+  "hero": {
+    "title": "Quel doit être votre taux horaire ?",
+    "text": "Indiquez le revenu souhaité, vos frais et votre temps de travail réel. Worthly calcule le tarif qui couvre les impôts, les congés et les jours où personne ne vous paie."
+  },
+  "currency": {
+    "label": "Devise",
+    "default": "EUR"
+  },
+  "income": {
+    "title": "Revenus et charges",
+    "hint": "Ces chiffres sont des exemples. Remplacez-les par les vôtres.",
+    "goal": "Revenu net mensuel souhaité",
+    "goal_hint": "Ce qui arrive dans votre poche après impôts",
+    "expenses": "Charges professionnelles mensuelles",
+    "expenses_hint": "Internet, logiciels, coworking, matériel",
+    "tax": "Impôts et cotisations",
+    "tax_hint": "Part approximative de vos bénéfices. Demandez votre taux réel à un comptable.",
+    "buffer": "Marge de sécurité et épargne",
+    "buffer_hint": "Ajoutée à votre objectif pour couvrir les mois creux"
+  },
+  "time": {
+    "title": "Votre temps de travail réel",
+    "hint": "Toutes les heures travaillées ne sont pas facturables. Les e-mails, devis et tâches administratives prennent du temps.",
+    "days": "Jours travaillés par semaine",
+    "days_unit": "jours",
+    "hours": "Heures travaillées par jour",
+    "hours_unit": "heures",
+    "off": "Semaines d'absence par an",
+    "off_hint": "Congés, jours fériés, maladie",
+    "off_unit": "semaines",
+    "share": "Part du temps facturé",
+    "share_hint": "Le reste va à la prospection, à l'administratif et aux retouches non payées"
+  },
+  "result": {
+    "hour": "Taux horaire minimum",
+    "day": "Tarif journalier",
+    "month": "Chiffre d'affaires mensuel avant déductions",
+    "bdays": "Jours facturés par an",
+    "bhours": "Heures facturées par an",
+    "per_month": "/ mois",
+    "seg_expenses": "Charges",
+    "seg_tax": "Impôts",
+    "seg_net": "Votre revenu net",
+    "seg_buffer": "Marge de sécurité",
+    "split_label": "Répartition du chiffre d'affaires"
+  },
+  "scenarios": {
+    "title": "Et si vous facturez une autre part ?",
+    "hint": "Taux selon la part de temps facturé. Moins vous facturez, plus votre tarif doit monter.",
+    "col_share": "Part facturée",
+    "col_hour": "Horaire",
+    "col_day": "Journalier"
+  },
+  "project": {
+    "title": "Devis de projet",
+    "hours": "Temps estimé",
+    "hours_unit": "heures",
+    "risk": "Marge de risque",
+    "formula": "{hours} h × {rate} + {risk} % de risque",
+    "copy": "Copier le résumé du devis",
+    "copied": "Copié",
+    "copy_failed": "Sélectionnez le texte et copiez-le",
+    "summary": "Devis\nTemps estimé : {hours} heures\nPrix : {price}"
+  },
+  "note": "Chiffre d'affaires requis = (revenu net + marge de sécurité) ÷ (1 − taux d'imposition) + charges, divisé par le nombre de jours facturés par an. Il s'agit d'une estimation pour fixer vos prix, pas d'un conseil fiscal.",
+  "affiliates": {
+    "title": "Outils utilisés par les freelances",
+    "disclosure": "Certains liens sont des liens d'affiliation. Nous pouvons percevoir une commission sans frais supplémentaires pour vous.",
+    "items": []
+  },
+  "blog": {
+    "title": "Guides de tarification freelance",
+    "empty": "Aucun article pour le moment.",
+    "read": "Lire",
+    "back": "Tous les guides",
+    "published": "Publié le"
+  },
+  "footer": {
+    "text": "Worthly aide les freelances à fixer leurs prix."
+  }
+}
