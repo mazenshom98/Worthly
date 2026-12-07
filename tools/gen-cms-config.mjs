@@ -49,7 +49,8 @@ backend:
   name: github
   repo: mazenshom98/Worthly
   branch: main
-  auth_methods: [token]
+  auth_methods: [oauth, token]
+  base_url: https://sveltia-cms-auth.mazenshom98.workers.dev
 
 media_folder: static/uploads
 public_folder: /uploads
@@ -72,6 +73,13 @@ collections:
           - { label: "Bing Webmaster verification code", name: "bingSiteVerification", widget: "string", required: false }
           - { label: "Other ad network: script for the page head (paste the code the network gives you)", name: "adHeadCode", widget: "text", required: false }
           - { label: "Other ad network: banner code (shown under the calculator and articles)", name: "adBlockHtml", widget: "text", required: false }
+          - { label: "Facebook page URL", name: "socialFacebook", widget: "string", required: false }
+          - { label: "Instagram URL", name: "socialInstagram", widget: "string", required: false }
+          - { label: "LinkedIn URL", name: "socialLinkedIn", widget: "string", required: false }
+          - { label: "X URL", name: "socialX", widget: "string", required: false }
+          - { label: "YouTube URL", name: "socialYouTube", widget: "string", required: false }
+          - { label: "TikTok URL", name: "socialTikTok", widget: "string", required: false }
+          - { label: "WhatsApp URL", name: "socialWhatsApp", widget: "string", required: false }
 
   - name: texts
     label: "Texts and affiliate links (per language)"

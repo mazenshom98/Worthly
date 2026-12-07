@@ -130,6 +130,13 @@ function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = ''
   const isCalc = sub === '';
   const isBlog = sub.startsWith('blog');
   const footerLinks = pages.map((p) => `<a href="/${L.code}/${p.slug}/">${esc(p.meta.title || p.slug)}</a>`).join('');
+  const socialItems = [
+    ['Facebook', settings.socialFacebook], ['Instagram', settings.socialInstagram],
+    ['LinkedIn', settings.socialLinkedIn], ['X', settings.socialX],
+    ['YouTube', settings.socialYouTube], ['TikTok', settings.socialTikTok],
+    ['WhatsApp', settings.socialWhatsApp],
+  ].filter(([, url]) => /^https:\/\//i.test(String(url || '')));
+  const socialLinks = socialItems.length ? `<nav class="social-links" aria-label="Social media">${socialItems.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join('')}</nav>` : '';
   return `<!doctype html>
 <html lang="${L.code}" dir="${L.dir}">
 <head>
@@ -160,10 +167,13 @@ ${headExtras()}</head>
   </nav>
   <div class="langs" aria-label="Language">${switcher}</div>
 </div></header>
+<div class="wrap global-ad top-ad">${adSlot()}</div>
 ${main}
+<div class="wrap global-ad bottom-ad">${adSlot()}</div>
 <footer class="site"><div class="wrap foot">
   <p>${esc(t.footer.text)}</p>
   <nav>${footerLinks}</nav>
+  ${socialLinks}
   <p class="copy">© ${new Date().getFullYear()} Worthly</p>
 </div></footer>
 </body>
