@@ -3,6 +3,8 @@ backend:
   name: github
   repo: mazenshom98/Worthly
   branch: main
+  auth_methods: [oauth, token]
+  base_url: https://sveltia-cms-auth.mazenshom98.workers.dev
 
 media_folder: static/uploads
 public_folder: /uploads
