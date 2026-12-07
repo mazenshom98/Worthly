@@ -3,7 +3,6 @@ backend:
   name: github
   repo: mazenshom98/Worthly
   branch: main
-  auth_methods: [token]
 
 media_folder: static/uploads
 public_folder: /uploads
