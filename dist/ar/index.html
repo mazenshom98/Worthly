@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worthly – حاسبة أسعار الفريلانسر</title>
+<meta name="description" content="احسب سعر الساعة واليوم والمشروع الذي تحتاجه لتحقيق دخلك المستهدف بعد الضرائب والمصاريف والإجازات والوقت غير المدفوع.">
+<link rel="canonical" href="https://worthly.pages.dev/ar/">
+<link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/">
+<link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/">
+<link rel="alternate" hreflang="fr" href="https://worthly.pages.dev/fr/">
+<link rel="alternate" hreflang="x-default" href="https://worthly.pages.dev/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Worthly – حاسبة أسعار الفريلانسر">
+<meta property="og:description" content="احسب سعر الساعة واليوم والمشروع الذي تحتاجه لتحقيق دخلك المستهدف بعد الضرائب والمصاريف والإجازات والوقت غير المدفوع.">
+<meta property="og:url" content="https://worthly.pages.dev/ar/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Worthly","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body class="is-calc">
+<header class="site"><div class="wrap head">
+  <a class="brand" href="/ar/">Worthly</a>
+  <nav aria-label="Main">
+    <a href="/ar/" aria-current="page">الحاسبة</a>
+    <a href="/ar/blog/">أدلة</a>
+    <a href="/ar/tools/">الأدوات</a>
+    <a href="/ar/auth/">دخول / حساب جديد</a>
+  </nav>
+  <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/">English</a><a lang="ar" hreflang="ar" href="/ar/" aria-current="true">العربية</a><a lang="fr" hreflang="fr" href="/fr/">Français</a></div>
+</div></header>
+<div class="wrap global-ad top-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<main class="wrap">
+<section class="lead"><h1>كم يجب أن يكون سعر ساعتك؟</h1><p>أدخل الدخل الذي تريده وتكاليفك ووقت عملك الفعلي. يعرض Worthly السعر الذي يغطي الضرائب والإجازات والأيام التي لا يدفع لك فيها أحد.</p>
+  <div class="cur"><label for="cur">العملة</label><select id="cur"></select></div></section>
+<div class="grid">
+  <div class="col">
+    <section class="panel"><h2>الدخل والمصاريف</h2><p class="hint">هذه أرقام مثال. استبدلها بأرقامك.</p>
+      <div class="fields">
+        <div class="field"><label for="goal">صافي الدخل الشهري الذي تريده</label>
+    <div class="input-unit"><input id="goal" type="number" inputmode="decimal" min="0" step="100" value="3000"><span class="cu"></span></div>
+    <small>المبلغ الذي يصل إلى جيبك بعد الضرائب</small></div>
+        <div class="field"><label for="exp">مصاريف العمل الشهرية</label>
+    <div class="input-unit"><input id="exp" type="number" inputmode="decimal" min="0" step="50" value="400"><span class="cu"></span></div>
+    <small>الإنترنت والبرامج ومساحة العمل والمعدات</small></div>
+        <div class="field"><label for="tax">الضرائب والتأمينات</label>
+    <div class="range-row"><input id="tax" type="range" min="0" max="50" step="1" value="20"><output for="tax" id="taxO" class="num"></output></div>
+    <small>نسبة تقريبية من أرباحك. اسأل محاسبًا عن نسبتك الفعلية.</small></div>
+        <div class="field"><label for="buffer">هامش الأمان والادخار</label>
+    <div class="range-row"><input id="buffer" type="range" min="0" max="30" step="1" value="10"><output for="buffer" id="bufferO" class="num"></output></div>
+    <small>يُضاف فوق دخلك المستهدف لتغطية الأشهر الضعيفة</small></div>
+      </div></section>
+    <section class="panel"><h2>وقت عملك الفعلي</h2><p class="hint">ليست كل ساعات العمل قابلة للفوترة. الرسائل والعروض والمهام الإدارية تستهلك وقتًا.</p>
+      <div class="fields">
+        <div class="field"><label for="days">أيام العمل في الأسبوع</label>
+    <div class="input-unit"><input id="days" type="number" inputmode="decimal" min="1" max="7" step="0.5" value="5"><span>يوم</span></div>
+    </div>
+        <div class="field"><label for="hours">ساعات العمل في اليوم</label>
+    <div class="input-unit"><input id="hours" type="number" inputmode="decimal" min="1" max="16" step="0.5" value="8"><span>ساعة</span></div>
+    </div>
+        <div class="field"><label for="off">أسابيع الإجازة في السنة</label>
+    <div class="input-unit"><input id="off" type="number" inputmode="decimal" min="0" max="40" step="1" value="5"><span>أسبوع</span></div>
+    <small>الإجازات والأعياد والمرض</small></div>
+        <div class="field"><label for="share">نسبة الوقت المفوتَر</label>
+    <div class="range-row"><input id="share" type="range" min="20" max="90" step="5" value="60"><output for="share" id="shareO" class="num"></output></div>
+    <small>الباقي للتسويق والإدارة والتعديلات غير المدفوعة</small></div>
+      </div></section>
+    <section class="panel"><h2>ماذا لو فوترتَ نسبة مختلفة؟</h2><p class="hint">سعر الساعة بحسب نسبة الوقت المفوتَر. كلما قلّت النسبة وجب رفع السعر.</p>
+      <div class="tbl"><table><thead><tr><th>نسبة الفوترة</th><th>الساعة</th><th>اليوم</th></tr></thead><tbody id="scen"></tbody></table></div></section>
+  </div>
+  <aside class="result">
+    <section class="panel">
+      <div class="hero-label">الحد الأدنى لسعر الساعة</div>
+      <div class="hero-val num" id="hour">—</div>
+      <div class="kpis">
+        <div class="kpi"><b class="num" id="day">—</b><span>سعر اليوم</span></div>
+        <div class="kpi"><b class="num" id="month">—</b><span>الإيراد الشهري قبل الخصومات</span></div>
+        <div class="kpi"><b class="num" id="bdays">—</b><span>أيام مفوترة في السنة</span></div>
+        <div class="kpi"><b class="num" id="bhours">—</b><span>ساعات مفوترة في السنة</span></div>
+      </div>
+      <div class="split" id="split" role="img"></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+    <section class="panel"><h2>تسعير مشروع</h2>
+      <div class="fields">
+        <div class="field"><label for="ph">الوقت المتوقع</label>
+    <div class="input-unit"><input id="ph" type="number" inputmode="decimal" min="1" step="1" value="40"><span>ساعة</span></div>
+    </div>
+        <div class="field"><label for="risk">هامش المخاطرة</label>
+    <div class="range-row"><input id="risk" type="range" min="0" max="50" step="5" value="20"><output for="risk" id="riskO" class="num"></output></div>
+    </div>
+      </div>
+      <div class="quote"><div class="q-val num" id="qv">—</div><div class="q-sub" id="qs"></div>
+        <button class="copy" id="copy" type="button">انسخ ملخص العرض</button></div>
+    </section>
+  </aside>
+</div>
+<div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div>
+
+<p class="note">الإيراد المطلوب = (صافي الدخل + هامش الأمان) ÷ (1 − نسبة الضريبة) + مصاريف العمل، ثم يُقسَّم على الأيام المفوترة في السنة. هذه نتيجة تقديرية للتسعير وليست استشارة ضريبية.</p>
+</main>
+<div class="bar" id="bar"><div><span>الحد الأدنى لسعر الساعة</span><div class="b-val num" id="hour2">—</div></div>
+  <div class="bar-day"><span>سعر اليوم</span><div class="num" id="day2">—</div></div></div>
+<script type="application/json" id="worthly-config">{"lang":"ar","locale":"ar-u-nu-latn","currencies":["USD","EUR","GBP","EGP","SAR","AED","KWD","QAR","MAD","TND","DZD","CAD","AUD","CHF","TRY","INR","NGN","ZAR"],"defaultCurrency":"EGP","strings":{"perMonth":"/ شهر","formula":"{hours} ساعة × {rate} + {risk}% مخاطرة","summary":"عرض سعر\nالوقت المتوقع: {hours} ساعة\nالسعر: {price}","copy":"انسخ ملخص العرض","copied":"تم النسخ","copyFailed":"ظلّل النص وانسخه يدويًا","splitLabel":"توزيع الإيراد","segments":{"expenses":"مصاريف العمل","tax":"الضرائب","net":"صافي دخلك","buffer":"هامش الأمان"}}}</script>
+<script src="/assets/app.js?v=eef2d979" defer></script>
+<div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<footer class="site"><div class="wrap foot">
+  <p>يساعد Worthly المستقلين على تسعير أعمالهم.</p>
+  <nav><a href="/ar/privacy/">الخصوصية</a></nav>
+  
+  <p class="copy">© 2026 Worthly</p>
+</div></footer>
+</body>
+</html>

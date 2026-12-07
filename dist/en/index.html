@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worthly – Freelance Rate Calculator</title>
+<meta name="description" content="Work out the hourly, daily and project rate you need to hit your income goal after taxes, expenses, holidays and unbillable time.">
+<link rel="canonical" href="https://worthly.pages.dev/en/">
+<link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/">
+<link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/">
+<link rel="alternate" hreflang="fr" href="https://worthly.pages.dev/fr/">
+<link rel="alternate" hreflang="x-default" href="https://worthly.pages.dev/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Worthly – Freelance Rate Calculator">
+<meta property="og:description" content="Work out the hourly, daily and project rate you need to hit your income goal after taxes, expenses, holidays and unbillable time.">
+<meta property="og:url" content="https://worthly.pages.dev/en/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Worthly","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body class="is-calc">
+<header class="site"><div class="wrap head">
+  <a class="brand" href="/en/">Worthly</a>
+  <nav aria-label="Main">
+    <a href="/en/" aria-current="page">Calculator</a>
+    <a href="/en/blog/">Guides</a>
+    <a href="/en/tools/">Tools</a>
+    <a href="/en/auth/">Log in / Sign up</a>
+  </nav>
+  <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/" aria-current="true">English</a><a lang="ar" hreflang="ar" href="/ar/">العربية</a><a lang="fr" hreflang="fr" href="/fr/">Français</a></div>
+</div></header>
+<div class="wrap global-ad top-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<main class="wrap">
+<section class="lead"><h1>What should your hourly rate be?</h1><p>Enter the income you want, your costs and your real working time. Worthly shows the rate that covers taxes, time off and the days nobody pays you.</p>
+  <div class="cur"><label for="cur">Currency</label><select id="cur"></select></div></section>
+<div class="grid">
+  <div class="col">
+    <section class="panel"><h2>Income and costs</h2><p class="hint">These are example numbers. Replace them with yours.</p>
+      <div class="fields">
+        <div class="field"><label for="goal">Monthly take-home income you want</label>
+    <div class="input-unit"><input id="goal" type="number" inputmode="decimal" min="0" step="100" value="3000"><span class="cu"></span></div>
+    <small>What should reach your pocket after taxes</small></div>
+        <div class="field"><label for="exp">Monthly business costs</label>
+    <div class="input-unit"><input id="exp" type="number" inputmode="decimal" min="0" step="50" value="400"><span class="cu"></span></div>
+    <small>Internet, software, coworking, equipment</small></div>
+        <div class="field"><label for="tax">Taxes and social contributions</label>
+    <div class="range-row"><input id="tax" type="range" min="0" max="50" step="1" value="20"><output for="tax" id="taxO" class="num"></output></div>
+    <small>Rough share of your profit. Ask an accountant for your real rate.</small></div>
+        <div class="field"><label for="buffer">Safety margin and savings</label>
+    <div class="range-row"><input id="buffer" type="range" min="0" max="30" step="1" value="10"><output for="buffer" id="bufferO" class="num"></output></div>
+    <small>Added on top of your income goal to cover slow months</small></div>
+      </div></section>
+    <section class="panel"><h2>Your real working time</h2><p class="hint">Not every working hour is billable. Emails, proposals and admin take time.</p>
+      <div class="fields">
+        <div class="field"><label for="days">Working days per week</label>
+    <div class="input-unit"><input id="days" type="number" inputmode="decimal" min="1" max="7" step="0.5" value="5"><span>days</span></div>
+    </div>
+        <div class="field"><label for="hours">Working hours per day</label>
+    <div class="input-unit"><input id="hours" type="number" inputmode="decimal" min="1" max="16" step="0.5" value="8"><span>hours</span></div>
+    </div>
+        <div class="field"><label for="off">Weeks off per year</label>
+    <div class="input-unit"><input id="off" type="number" inputmode="decimal" min="0" max="40" step="1" value="5"><span>weeks</span></div>
+    <small>Holidays, public holidays, sick days</small></div>
+        <div class="field"><label for="share">Share of time you bill for</label>
+    <div class="range-row"><input id="share" type="range" min="20" max="90" step="5" value="60"><output for="share" id="shareO" class="num"></output></div>
+    <small>The rest goes to marketing, admin and unpaid revisions</small></div>
+      </div></section>
+    <section class="panel"><h2>What if you bill a different share?</h2><p class="hint">Hourly rate by share of time billed. The less you bill, the higher your rate must be.</p>
+      <div class="tbl"><table><thead><tr><th>Billable share</th><th>Hourly</th><th>Daily</th></tr></thead><tbody id="scen"></tbody></table></div></section>
+  </div>
+  <aside class="result">
+    <section class="panel">
+      <div class="hero-label">Minimum hourly rate</div>
+      <div class="hero-val num" id="hour">—</div>
+      <div class="kpis">
+        <div class="kpi"><b class="num" id="day">—</b><span>Daily rate</span></div>
+        <div class="kpi"><b class="num" id="month">—</b><span>Monthly revenue before deductions</span></div>
+        <div class="kpi"><b class="num" id="bdays">—</b><span>Billable days per year</span></div>
+        <div class="kpi"><b class="num" id="bhours">—</b><span>Billable hours per year</span></div>
+      </div>
+      <div class="split" id="split" role="img"></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+    <section class="panel"><h2>Project quote</h2>
+      <div class="fields">
+        <div class="field"><label for="ph">Estimated time</label>
+    <div class="input-unit"><input id="ph" type="number" inputmode="decimal" min="1" step="1" value="40"><span>hours</span></div>
+    </div>
+        <div class="field"><label for="risk">Risk margin</label>
+    <div class="range-row"><input id="risk" type="range" min="0" max="50" step="5" value="20"><output for="risk" id="riskO" class="num"></output></div>
+    </div>
+      </div>
+      <div class="quote"><div class="q-val num" id="qv">—</div><div class="q-sub" id="qs"></div>
+        <button class="copy" id="copy" type="button">Copy quote summary</button></div>
+    </section>
+  </aside>
+</div>
+<div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div>
+
+<p class="note">Required revenue = (take-home income + safety margin) ÷ (1 − tax rate) + business costs, divided by the billable days in a year. This is a pricing estimate, not tax advice.</p>
+</main>
+<div class="bar" id="bar"><div><span>Minimum hourly rate</span><div class="b-val num" id="hour2">—</div></div>
+  <div class="bar-day"><span>Daily rate</span><div class="num" id="day2">—</div></div></div>
+<script type="application/json" id="worthly-config">{"lang":"en","locale":"en-US","currencies":["USD","EUR","GBP","EGP","SAR","AED","KWD","QAR","MAD","TND","DZD","CAD","AUD","CHF","TRY","INR","NGN","ZAR"],"defaultCurrency":"USD","strings":{"perMonth":"/ month","formula":"{hours} h × {rate} + {risk}% risk","summary":"Quote\nEstimated time: {hours} hours\nPrice: {price}","copy":"Copy quote summary","copied":"Copied","copyFailed":"Select the text and copy it manually","splitLabel":"Revenue breakdown","segments":{"expenses":"Business costs","tax":"Taxes","net":"Your take-home","buffer":"Safety margin"}}}</script>
+<script src="/assets/app.js?v=eef2d979" defer></script>
+<div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<footer class="site"><div class="wrap foot">
+  <p>Worthly helps freelancers price their work.</p>
+  <nav><a href="/en/privacy/">Privacy</a></nav>
+  
+  <p class="copy">© 2026 Worthly</p>
+</div></footer>
+</body>
+</html>

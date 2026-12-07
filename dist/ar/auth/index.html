@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حسابك على Worthly – Worthly</title>
+<meta name="description" content="أنشئ حسابًا أو سجّل الدخول للاحتفاظ بمساحة عملك.">
+<link rel="canonical" href="https://worthly.pages.dev/ar/auth/">
+<link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/auth/">
+<link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/auth/">
+<link rel="alternate" hreflang="fr" href="https://worthly.pages.dev/fr/auth/">
+<link rel="alternate" hreflang="x-default" href="https://worthly.pages.dev/en/auth/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="حسابك على Worthly – Worthly">
+<meta property="og:description" content="أنشئ حسابًا أو سجّل الدخول للاحتفاظ بمساحة عملك.">
+<meta property="og:url" content="https://worthly.pages.dev/ar/auth/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+
+</head>
+<body class="">
+<header class="site"><div class="wrap head">
+  <a class="brand" href="/ar/">Worthly</a>
+  <nav aria-label="Main">
+    <a href="/ar/">الحاسبة</a>
+    <a href="/ar/blog/">أدلة</a>
+    <a href="/ar/tools/">الأدوات</a>
+    <a href="/ar/auth/">دخول / حساب جديد</a>
+  </nav>
+  <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/auth/">English</a><a lang="ar" hreflang="ar" href="/ar/auth/" aria-current="true">العربية</a><a lang="fr" hreflang="fr" href="/fr/auth/">Français</a></div>
+</div></header>
+<div class="wrap global-ad top-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<main class="wrap narrow tool-page auth-page"><section class="lead"><h1>حسابك على Worthly</h1><p>أنشئ حسابًا أو سجّل الدخول للاحتفاظ بمساحة عملك.</p></section><section class="panel auth-panel"><div id="auth-status" class="auth-status" role="status" aria-live="polite"></div><div id="auth-form-view"><div class="auth-tabs"><button type="button" class="auth-tab active" data-mode="signup">إنشاء حساب</button><button type="button" class="auth-tab" data-mode="login">تسجيل الدخول</button></div><form id="auth-email-form"><label class="field" id="auth-name-wrap">الاسم بالكامل<input id="auth-name" autocomplete="name"></label><label class="field">البريد الإلكتروني<input id="auth-email" type="email" autocomplete="email" required></label><label class="field" id="auth-password-wrap">كلمة المرور<input id="auth-password" type="password" minlength="8" autocomplete="new-password" required></label><label class="field" id="auth-confirm-wrap">تأكيد كلمة المرور<input id="auth-confirm" type="password" minlength="8" autocomplete="new-password"></label><button class="copy" id="auth-submit" type="submit">إنشاء حساب بالبريد</button><div class="auth-actions"><button type="button" class="auth-link" id="auth-forgot">نسيت كلمة المرور؟</button><button type="button" class="auth-link" id="auth-magic">أرسل رابط دخول إلى بريدي</button></div></form><div class="auth-divider"><span>أو تابع باستخدام</span></div><div class="auth-providers"><button type="button" class="auth-provider" data-provider="google">المتابعة باستخدام Google</button><button type="button" class="auth-provider" data-provider="github">المتابعة باستخدام GitHub</button><button type="button" class="auth-provider" data-provider="facebook">المتابعة باستخدام Facebook</button></div><button type="button" class="auth-switch" id="auth-switch">لديك حساب بالفعل؟ سجّل الدخول</button></div><div id="auth-verify-view" hidden><h2>فعّل بريدك الإلكتروني</h2><p>أرسلنا رابط التفعيل إلى بريدك. افتح الرسالة وفعّل الحساب، ثم ارجع واضغط تم التفعيل.</p><button type="button" class="copy" id="auth-reload">تم تفعيل بريدي</button><button type="button" class="auth-link" id="auth-resend">إعادة إرسال رسالة التفعيل</button></div><div id="auth-user-view" hidden><h2 id="auth-user-email"></h2><p id="auth-user-state"></p><button type="button" class="copy" id="auth-signout">تسجيل الخروج</button></div></section><p class="auth-footnote">التسجيل مجاني. لا نطلب بيانات الدفع لإنشاء الحساب.</p></main><script>window.WORTHLY_AUTH_TEXT={"title":"حسابك على Worthly","intro":"أنشئ حسابًا أو سجّل الدخول للاحتفاظ بمساحة عملك.","signup":"إنشاء حساب","login":"تسجيل الدخول","name":"الاسم بالكامل","email":"البريد الإلكتروني","password":"كلمة المرور","confirm":"تأكيد كلمة المرور","create":"إنشاء حساب بالبريد","enter":"الدخول بالبريد","forgot":"نسيت كلمة المرور؟","verify":"فعّل بريدك الإلكتروني","verifyText":"أرسلنا رابط التفعيل إلى بريدك. افتح الرسالة وفعّل الحساب، ثم ارجع واضغط تم التفعيل.","verified":"تم تفعيل بريدي","resend":"إعادة إرسال رسالة التفعيل","magic":"أرسل رابط دخول إلى بريدي","or":"أو تابع باستخدام","google":"المتابعة باستخدام Google","github":"المتابعة باستخدام GitHub","facebook":"المتابعة باستخدام Facebook","switchLogin":"لديك حساب بالفعل؟ سجّل الدخول","switchSignup":"جديد على Worthly؟ أنشئ حسابًا","sent":"راجع بريدك الإلكتروني لفتح الرابط.","signed":"تم تسجيل الدخول.","signout":"تسجيل الخروج","setup":"لم يتم إعداد تسجيل الدخول بعد. أضف إعدادات Firebase في /assets/firebase-config.js.","passwordReset":"تم إرسال رسالة إعادة تعيين كلمة المرور.","back":"العودة لتسجيل الدخول"};</script><script src="/assets/firebase-config.js"></script><script type="module" src="/assets/auth.js?v=8c327f25"></script>
+<div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<footer class="site"><div class="wrap foot">
+  <p>يساعد Worthly المستقلين على تسعير أعمالهم.</p>
+  <nav><a href="/ar/privacy/">الخصوصية</a></nav>
+  
+  <p class="copy">© 2026 Worthly</p>
+</div></footer>
+</body>
+</html>

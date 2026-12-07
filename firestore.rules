@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'pmworthly@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    match /users/{uid} {
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid','email','displayName','photoURL','provider',
+          'emailVerified','createdAt','lastLoginAt'
+        ])
+        && request.resource.data.uid == uid;
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

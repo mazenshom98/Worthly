@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worthly – Calculateur de tarif freelance</title>
+<meta name="description" content="Calculez le tarif horaire, journalier et par projet dont vous avez besoin pour atteindre votre revenu cible après impôts, charges, congés et temps non facturé.">
+<link rel="canonical" href="https://worthly.pages.dev/fr/">
+<link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/">
+<link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/">
+<link rel="alternate" hreflang="fr" href="https://worthly.pages.dev/fr/">
+<link rel="alternate" hreflang="x-default" href="https://worthly.pages.dev/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Worthly – Calculateur de tarif freelance">
+<meta property="og:description" content="Calculez le tarif horaire, journalier et par projet dont vous avez besoin pour atteindre votre revenu cible après impôts, charges, congés et temps non facturé.">
+<meta property="og:url" content="https://worthly.pages.dev/fr/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Worthly","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body class="is-calc">
+<header class="site"><div class="wrap head">
+  <a class="brand" href="/fr/">Worthly</a>
+  <nav aria-label="Main">
+    <a href="/fr/" aria-current="page">Calculateur</a>
+    <a href="/fr/blog/">Guides</a>
+    <a href="/fr/tools/">Outils</a>
+    <a href="/fr/auth/">Connexion</a>
+  </nav>
+  <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/">English</a><a lang="ar" hreflang="ar" href="/ar/">العربية</a><a lang="fr" hreflang="fr" href="/fr/" aria-current="true">Français</a></div>
+</div></header>
+<div class="wrap global-ad top-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<main class="wrap">
+<section class="lead"><h1>Quel doit être votre taux horaire ?</h1><p>Indiquez le revenu souhaité, vos frais et votre temps de travail réel. Worthly calcule le tarif qui couvre les impôts, les congés et les jours où personne ne vous paie.</p>
+  <div class="cur"><label for="cur">Devise</label><select id="cur"></select></div></section>
+<div class="grid">
+  <div class="col">
+    <section class="panel"><h2>Revenus et charges</h2><p class="hint">Ces chiffres sont des exemples. Remplacez-les par les vôtres.</p>
+      <div class="fields">
+        <div class="field"><label for="goal">Revenu net mensuel souhaité</label>
+    <div class="input-unit"><input id="goal" type="number" inputmode="decimal" min="0" step="100" value="3000"><span class="cu"></span></div>
+    <small>Ce qui arrive dans votre poche après impôts</small></div>
+        <div class="field"><label for="exp">Charges professionnelles mensuelles</label>
+    <div class="input-unit"><input id="exp" type="number" inputmode="decimal" min="0" step="50" value="400"><span class="cu"></span></div>
+    <small>Internet, logiciels, coworking, matériel</small></div>
+        <div class="field"><label for="tax">Impôts et cotisations</label>
+    <div class="range-row"><input id="tax" type="range" min="0" max="50" step="1" value="20"><output for="tax" id="taxO" class="num"></output></div>
+    <small>Part approximative de vos bénéfices. Demandez votre taux réel à un comptable.</small></div>
+        <div class="field"><label for="buffer">Marge de sécurité et épargne</label>
+    <div class="range-row"><input id="buffer" type="range" min="0" max="30" step="1" value="10"><output for="buffer" id="bufferO" class="num"></output></div>
+    <small>Ajoutée à votre objectif pour couvrir les mois creux</small></div>
+      </div></section>
+    <section class="panel"><h2>Votre temps de travail réel</h2><p class="hint">Toutes les heures travaillées ne sont pas facturables. Les e-mails, devis et tâches administratives prennent du temps.</p>
+      <div class="fields">
+        <div class="field"><label for="days">Jours travaillés par semaine</label>
+    <div class="input-unit"><input id="days" type="number" inputmode="decimal" min="1" max="7" step="0.5" value="5"><span>jours</span></div>
+    </div>
+        <div class="field"><label for="hours">Heures travaillées par jour</label>
+    <div class="input-unit"><input id="hours" type="number" inputmode="decimal" min="1" max="16" step="0.5" value="8"><span>heures</span></div>
+    </div>
+        <div class="field"><label for="off">Semaines d'absence par an</label>
+    <div class="input-unit"><input id="off" type="number" inputmode="decimal" min="0" max="40" step="1" value="5"><span>semaines</span></div>
+    <small>Congés, jours fériés, maladie</small></div>
+        <div class="field"><label for="share">Part du temps facturé</label>
+    <div class="range-row"><input id="share" type="range" min="20" max="90" step="5" value="60"><output for="share" id="shareO" class="num"></output></div>
+    <small>Le reste va à la prospection, à l'administratif et aux retouches non payées</small></div>
+      </div></section>
+    <section class="panel"><h2>Et si vous facturez une autre part ?</h2><p class="hint">Taux selon la part de temps facturé. Moins vous facturez, plus votre tarif doit monter.</p>
+      <div class="tbl"><table><thead><tr><th>Part facturée</th><th>Horaire</th><th>Journalier</th></tr></thead><tbody id="scen"></tbody></table></div></section>
+  </div>
+  <aside class="result">
+    <section class="panel">
+      <div class="hero-label">Taux horaire minimum</div>
+      <div class="hero-val num" id="hour">—</div>
+      <div class="kpis">
+        <div class="kpi"><b class="num" id="day">—</b><span>Tarif journalier</span></div>
+        <div class="kpi"><b class="num" id="month">—</b><span>Chiffre d'affaires mensuel avant déductions</span></div>
+        <div class="kpi"><b class="num" id="bdays">—</b><span>Jours facturés par an</span></div>
+        <div class="kpi"><b class="num" id="bhours">—</b><span>Heures facturées par an</span></div>
+      </div>
+      <div class="split" id="split" role="img"></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+    <section class="panel"><h2>Devis de projet</h2>
+      <div class="fields">
+        <div class="field"><label for="ph">Temps estimé</label>
+    <div class="input-unit"><input id="ph" type="number" inputmode="decimal" min="1" step="1" value="40"><span>heures</span></div>
+    </div>
+        <div class="field"><label for="risk">Marge de risque</label>
+    <div class="range-row"><input id="risk" type="range" min="0" max="50" step="5" value="20"><output for="risk" id="riskO" class="num"></output></div>
+    </div>
+      </div>
+      <div class="quote"><div class="q-val num" id="qv">—</div><div class="q-sub" id="qs"></div>
+        <button class="copy" id="copy" type="button">Copier le résumé du devis</button></div>
+    </section>
+  </aside>
+</div>
+<div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div>
+
+<p class="note">Chiffre d'affaires requis = (revenu net + marge de sécurité) ÷ (1 − taux d'imposition) + charges, divisé par le nombre de jours facturés par an. Il s'agit d'une estimation pour fixer vos prix, pas d'un conseil fiscal.</p>
+</main>
+<div class="bar" id="bar"><div><span>Taux horaire minimum</span><div class="b-val num" id="hour2">—</div></div>
+  <div class="bar-day"><span>Tarif journalier</span><div class="num" id="day2">—</div></div></div>
+<script type="application/json" id="worthly-config">{"lang":"fr","locale":"fr-FR","currencies":["USD","EUR","GBP","EGP","SAR","AED","KWD","QAR","MAD","TND","DZD","CAD","AUD","CHF","TRY","INR","NGN","ZAR"],"defaultCurrency":"EUR","strings":{"perMonth":"/ mois","formula":"{hours} h × {rate} + {risk} % de risque","summary":"Devis\nTemps estimé : {hours} heures\nPrix : {price}","copy":"Copier le résumé du devis","copied":"Copié","copyFailed":"Sélectionnez le texte et copiez-le","splitLabel":"Répartition du chiffre d'affaires","segments":{"expenses":"Charges","tax":"Impôts","net":"Votre revenu net","buffer":"Marge de sécurité"}}}</script>
+<script src="/assets/app.js?v=eef2d979" defer></script>
+<div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content">
+    <h3>مساحتك الإعلانية هنا</h3>
+    <p>روّج لعلامتك التجارية أمام زوار Worthly.</p>
+    <span class="ad-cta">مساحة إعلانية متاحة للحجز</span>
+  </div>
+</div>
+
+<style>
+.ad-space {
+  width: 100%;
+  min-height: 180px;
+  box-sizing: border-box;
+  border: 1px dashed #b8bdc8;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 20px auto;
+  font-family: Arial, sans-serif;
+}
+
+.ad-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9299a5;
+  margin-bottom: 12px;
+}
+
+.ad-content h3 {
+  color: #202b3c;
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.ad-content p {
+  color: #687386;
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+
+.ad-cta {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+</style></div></div>
+<footer class="site"><div class="wrap foot">
+  <p>Worthly aide les freelances à fixer leurs prix.</p>
+  <nav><a href="/fr/privacy/">Confidentialité</a></nav>
+  
+  <p class="copy">© 2026 Worthly</p>
+</div></footer>
+</body>
+</html>
