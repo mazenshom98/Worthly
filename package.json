@@ -1,0 +1,13 @@
+{
+  "name": "worthly",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Worthly: multilingual freelance rate calculator (static site, no dependencies)",
+  "scripts": {
+    "build": "node build.mjs",
+    "cms-config": "node tools/gen-cms-config.mjs",
+    "start": "node build.mjs && node tools/serve.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
