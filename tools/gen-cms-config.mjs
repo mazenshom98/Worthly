@@ -67,6 +67,10 @@ collections:
           - { label: "Google AdSense publisher ID (ca-pub-...)", name: "adsenseClient", widget: "string", required: false }
           - { label: "AdSense ad slot ID (numbers)", name: "adsenseSlot", widget: "string", required: false }
           - { label: "Cloudflare Web Analytics token", name: "cloudflareAnalyticsToken", widget: "string", required: false }
+          - { label: "Google Search Console verification code (content value of the meta tag)", name: "googleSiteVerification", widget: "string", required: false }
+          - { label: "Bing Webmaster verification code", name: "bingSiteVerification", widget: "string", required: false }
+          - { label: "Other ad network: script for the page head (paste the code the network gives you)", name: "adHeadCode", widget: "text", required: false }
+          - { label: "Other ad network: banner code (shown under the calculator and articles)", name: "adBlockHtml", widget: "text", required: false }
 
   - name: texts
     label: "Texts and affiliate links (per language)"

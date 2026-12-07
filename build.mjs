@@ -93,12 +93,26 @@ const has = (kind, code, slug) => data[code][kind].some((x) => x.slug === slug);
 
 /* ---------- shared pieces ---------- */
 function adSlot() {
-  if (!settings.adsenseClient || !settings.adsenseSlot) return '';
-  return `<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(settings.adsenseClient)}" data-ad-slot="${esc(settings.adsenseSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
+  let h = '';
+  if (settings.adsenseClient && settings.adsenseSlot) {
+    h += `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(settings.adsenseClient)}" data-ad-slot="${esc(settings.adsenseSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>`;
+  }
+  // Any other ad network: paste the network's banner code in Settings -> adBlockHtml.
+  if (settings.adBlockHtml) h += settings.adBlockHtml;
+  return h ? `<div class="ad">${h}</div>` : '';
+}
+
+function verifyMeta() {
+  let h = '';
+  if (settings.googleSiteVerification) h += `<meta name="google-site-verification" content="${esc(settings.googleSiteVerification)}">\n`;
+  if (settings.bingSiteVerification) h += `<meta name="msvalidate.01" content="${esc(settings.bingSiteVerification)}">\n`;
+  return h;
 }
 
 function headExtras() {
   let h = '';
+  // Script that an ad network asks you to put in the page head: Settings -> adHeadCode.
+  if (settings.adHeadCode) h += settings.adHeadCode + '\n';
   if (settings.adsenseClient) h += `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(settings.adsenseClient)}" crossorigin="anonymous"></script>\n`;
   if (settings.cloudflareAnalyticsToken) h += `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${jsonForHtml({ token: settings.cloudflareAnalyticsToken })}'></script>\n`;
   return h;
@@ -123,7 +137,7 @@ function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = ''
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
+${verifyMeta()}${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 ${alternateLinks}
 ${xDefault}
 <meta property="og:type" content="website">
@@ -301,7 +315,7 @@ write('index.html', `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worthly</title>
 <meta name="description" content="${esc(data.en.t.meta.description)}">
-${base ? `<link rel="canonical" href="${base}/en/">` : ''}
+${verifyMeta()}${base ? `<link rel="canonical" href="${base}/en/">` : ''}
 ${LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${base}/${l.code}/">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${base}/en/">
 <noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript>
