@@ -328,8 +328,8 @@ function calcMain(L, job, opts = {}) {
     </section>
   </aside>
 </div>
-${opts.embed ? '' : showcase(L) + proofBlock(L, settings, esc)}
-${opts.embed ? '' : `<nav class="jobs-links" aria-label="${esc(U.x.jobPage.h1.replace('{job}', '…'))}">${Object.keys(JOBS).map((k) => `<a href="/${L.code}/rate/${k}/">${esc(U.x.jobs[k].n)}</a>`).join('')}</nav>
+${opts.embed ? '' : showcase(L, ['invoice', 'proposal', 'cv', 'fees']) + proofBlock(L, settings, esc)}
+${opts.embed ? '' : `<details class="more-links"><summary>${esc(ET[L.code].more.t)}</summary><p class="ml-h">${esc(ET[L.code].more.jobs)}</p><nav class="jobs-links" aria-label="${esc(ET[L.code].more.jobs)}">${Object.keys(JOBS).map((k) => `<a href="/${L.code}/rate/${k}/">${esc(U.x.jobs[k].n)}</a>`).join('')}</nav><p class="ml-h">${esc(ET[L.code].more.countries)}</p><nav class="jobs-links" aria-label="${esc(ET[L.code].more.countries)}">${Object.keys(COUNTRIES).map((k) => `<a href="/${L.code}/rate-in/${k}/">${esc(ET[L.code].country.names[k])}</a>`).join('')}</nav></details>
 ${adSlot()}
 ${aff}
 ${newsletterBox(L, esc)}
@@ -386,14 +386,9 @@ for (const L of LANGS) {
   // blog index
   const blogAlts = Object.fromEntries(LANGS.map((l) => [l.code, `/${l.code}/blog/`]));
   const fmtDate = (d) => { try { return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(new Date(d)); } catch { return ''; } };
-  // One page with every article in full (table of contents on top). Each article also keeps its own page for sharing.
+  // The blog page lists every article; each one opens on its own page.
   const list = posts.length
-    ? `<nav class="toc panel" aria-label="${esc(t.blog.title)}"><ol>${posts.map((p) => `<li><a href="#${p.slug}">${esc(p.meta.title || p.slug)}</a></li>`).join('')}</ol></nav>` +
-      posts.map((p) => `<article class="prose post-full" id="${p.slug}"><h2><a href="/${L.code}/blog/${p.slug}/">${esc(p.meta.title || p.slug)}</a></h2>
-<p class="meta"><time datetime="${esc(p.meta.date || '')}">${esc(fmtDate(p.meta.date))}</time></p>
-${mdToHtml(p.body, 1)}
-${base ? shareBar(L, `${base}/${L.code}/blog/${p.slug}/`, p.meta.title || p.slug, { cta: false, script: false }) : ''}
-</article>`).join('\n') + (base ? SHARE_JS : '')
+    ? `<ul class="posts">${posts.map((p) => `<li><a href="/${L.code}/blog/${p.slug}/"><h2>${esc(p.meta.title || p.slug)}</h2></a><p>${esc(p.meta.description || '')}</p><time datetime="${esc(p.meta.date || '')}">${esc(fmtDate(p.meta.date))}</time></li>`).join('')}</ul>`
     : `<p>${esc(t.blog.empty)}</p>`;
   emit(L, 'blog/', layout({
     L, title: `${t.blog.title} – Worthly`, description: t.meta.description, sub: 'blog/', alts: blogAlts,

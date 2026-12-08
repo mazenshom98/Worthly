@@ -54,6 +54,7 @@ export const ET = {
     news: { title: 'Get new guides and free templates', text: 'One short email when we publish something useful. No spam.', email: 'Your email', btn: 'Subscribe', ok: 'Thank you, you are subscribed.', err: 'Could not subscribe. Please try again.', bad: 'Enter a valid email.' },
     proof: 'What freelancers say',
     counter: { calc: 'calculations done on Worthly', pdf: 'documents created' },
+    more: { t: 'Rate calculators by profession and country', jobs: 'By profession', countries: 'By country' },
   },
   ar: {
     items: {
@@ -105,6 +106,7 @@ export const ET = {
     news: { title: 'احصل على أحدث الأدلة والقوالب المجانية', text: 'رسالة قصيرة عند نشر شيء مفيد. بدون إزعاج.', email: 'بريدك الإلكتروني', btn: 'اشترك', ok: 'شكرًا، تم اشتراكك.', err: 'تعذّر الاشتراك. حاول مرة أخرى.', bad: 'أدخل بريدًا صحيحًا.' },
     proof: 'ماذا يقول المستقلون',
     counter: { calc: 'عملية حساب تمت على Worthly', pdf: 'مستند تم إنشاؤه' },
+    more: { t: 'حاسبات الأسعار حسب المهنة والدولة', jobs: 'حسب المهنة', countries: 'حسب الدولة' },
   },
   fr: {
     items: {
@@ -156,5 +158,6 @@ export const ET = {
     news: { title: 'Recevez nos guides et modèles gratuits', text: 'Un court e-mail quand nous publions quelque chose d’utile. Pas de spam.', email: 'Votre e-mail', btn: 'S’abonner', ok: 'Merci, vous êtes abonné.', err: 'Inscription impossible. Réessayez.', bad: 'Saisissez un e-mail valide.' },
     proof: 'Ce que disent les freelances',
     counter: { calc: 'calculs réalisés sur Worthly', pdf: 'documents créés' },
+    more: { t: 'Calculateurs par métier et par pays', jobs: 'Par métier', countries: 'Par pays' },
   },
 };

@@ -18,15 +18,16 @@ export const TOOL_ORDER = ['invoice', 'proposal', 'contract', 'followup', 'track
 const SLUG = { letter: 'cover-letter', followup: 'payment-reminder' };
 export const toolHref = (code, k) => `/${code}/tools/${SLUG[k] || k}/`;
 
-export function toolCards(L) {
+export function toolCards(L, only) {
   const u = UI[L.code], arrow = L.dir === 'rtl' ? '←' : '→';
-  const core = TOOL_ORDER.map((k) => `<a class="panel tool-card" href="${toolHref(L.code, k)}"><span class="ti">${ICONS[k]}</span><h3>${u.tools.items[k].t}</h3><p>${u.tools.items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`);
-  const extra = EXTRA_TOOLS.map((k) => `<a class="panel tool-card" href="/${L.code}/tools/${EXTRA_SLUG[k]}/"><span class="ti">${ICONS[k]}</span><h3>${ET[L.code].items[k].t}</h3><p>${ET[L.code].items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`);
-  return `<div class="tool-cards">${core.concat(extra).join('')}</div>`;
+  const core = TOOL_ORDER.filter((k) => !only || only.includes(k)).map((k) => `<a class="panel tool-card" href="${toolHref(L.code, k)}"><span class="ti">${ICONS[k]}</span><h3>${u.tools.items[k].t}</h3><p>${u.tools.items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`);
+  const extra = EXTRA_TOOLS.filter((k) => !only || only.includes(k)).map((k) => `<a class="panel tool-card" href="/${L.code}/tools/${EXTRA_SLUG[k]}/"><span class="ti">${ICONS[k]}</span><h3>${ET[L.code].items[k].t}</h3><p>${ET[L.code].items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`);
+  const order = only ? only.map((k) => (TOOL_ORDER.includes(k) ? core[TOOL_ORDER.filter((x) => only.includes(x)).indexOf(k)] : extra[EXTRA_TOOLS.filter((x) => only.includes(x)).indexOf(k)])) : core.concat(extra);
+  return `<div class="tool-cards">${order.join('')}</div>`;
 }
-export function showcase(L) {
+export function showcase(L, only) {
   const u = UI[L.code], arrow = L.dir === 'rtl' ? '←' : '→';
-  return `<section class="showcase" aria-labelledby="sc-h"><div class="sc-head"><div><h2 id="sc-h">${u.tools.showcaseTitle}</h2><p>${u.tools.showcaseText.replace('{limit}', DAILY_LIMIT)}</p></div><a class="link-more" href="/${L.code}/tools/">${u.tools.allTools} ${arrow}</a></div>${toolCards(L)}</section>`;
+  return `<section class="showcase" aria-labelledby="sc-h"><div class="sc-head"><div><h2 id="sc-h">${u.tools.showcaseTitle}</h2><p>${u.tools.showcaseText.replace('{limit}', DAILY_LIMIT)}</p></div><a class="link-more" href="/${L.code}/tools/">${u.tools.allTools} ${arrow}</a></div>${toolCards(L, only)}</section>`;
 }
 
 export function buildToolPages(ctx) {
