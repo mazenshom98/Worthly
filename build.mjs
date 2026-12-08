@@ -252,6 +252,13 @@ function emit(L, sub, html) {
   urls.push(`/${L.code}/${sub}`);
 }
 
+function homeFaq(L) {
+  const H = ET[L.code].hfaq;
+  const fill = (x) => x.replace('{guest}', GUEST_LIMIT).replace('{limit}', DAILY_LIMIT);
+  return `<section class="home-faq" aria-labelledby="hf-h"><h2 id="hf-h">${esc(H.t)}</h2>${H.q.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(fill(a))}</p></details>`).join('')}</section>`;
+}
+const homeFaqLd = (code) => ({ '@type': 'FAQPage', mainEntity: ET[code].hfaq.q.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace('{guest}', GUEST_LIMIT).replace('{limit}', DAILY_LIMIT) } })) });
+
 /* ---------- calculator page ---------- */
 function rangeField(id, label, hint, min, max, step, val) {
   return `<div class="field"><label for="${id}">${esc(label)}</label>
@@ -283,7 +290,7 @@ function calcMain(L, job, opts = {}) {
     },
   };
   return `<main class="wrap">
-<section class="lead"><h1>${esc(opts.h1 || (job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title))}</h1><p>${esc(opts.p || (job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text))}</p>${!job && !opts.preset && !opts.embed ? `<p class="counter" data-counter hidden data-min="${Number(settings.counterMin) >= 0 ? Number(settings.counterMin) : 50}" data-locale="${esc(L.locale)}" data-calc="${esc(ET[L.code].counter.calc)}" data-pdf="${esc(ET[L.code].counter.pdf)}"></p>` : ''}${(opts.tips || (job ? J.tips : null)) ? `<ul class="job-tips">${(opts.tips || J.tips).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+<section class="lead"><h1>${esc(opts.h1 || (job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title))}</h1><p>${esc(opts.p || (job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text))}</p>${!job && !opts.preset && !opts.embed ? `<ul class="trust">${ET[L.code].trust.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="counter" data-counter hidden data-min="${Number(settings.counterMin) >= 0 ? Number(settings.counterMin) : 50}" data-locale="${esc(L.locale)}" data-calc="${esc(ET[L.code].counter.calc)}" data-pdf="${esc(ET[L.code].counter.pdf)}"></p>` : ''}${(opts.tips || (job ? J.tips : null)) ? `<ul class="job-tips">${(opts.tips || J.tips).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <div class="cur"><label for="cur">${esc(t.currency.label)}</label><select id="cur"></select></div></section>
 <div class="grid">
   <div class="col">
@@ -301,8 +308,8 @@ function calcMain(L, job, opts = {}) {
         ${numField('off', t.time.off, t.time.off_hint, t.time.off_unit, 'min="0" max="40" step="1"', 5)}
         ${rangeField('share', t.time.share, t.time.share_hint, 20, 90, 5, job ? JOBS[job] : 60)}
       </div></section>
-    <section class="panel"><h2>${esc(t.scenarios.title)}</h2><p class="hint">${esc(t.scenarios.hint)}</p>
-      <div class="tbl"><table><thead><tr><th>${esc(t.scenarios.col_share)}</th><th>${esc(t.scenarios.col_hour)}</th><th>${esc(t.scenarios.col_day)}</th></tr></thead><tbody id="scen"></tbody></table></div></section>
+    <details class="panel fold"><summary><h2>${esc(t.scenarios.title)}</h2></summary><p class="hint">${esc(t.scenarios.hint)}</p>
+      <div class="tbl"><table><thead><tr><th>${esc(t.scenarios.col_share)}</th><th>${esc(t.scenarios.col_hour)}</th><th>${esc(t.scenarios.col_day)}</th></tr></thead><tbody id="scen"></tbody></table></div></details>
   </div>
   <aside class="result">
     <section class="panel">
@@ -333,6 +340,7 @@ ${opts.embed ? '' : `<details class="more-links"><summary>${esc(ET[L.code].more.
 ${adSlot()}
 ${aff}
 ${newsletterBox(L, esc)}
+${opts.embed || job || opts.preset ? '' : homeFaq(L)}
 <p class="note">${esc(t.note)}</p>`}
 </main>
 <div class="bar" id="bar"><div><span>${esc(t.result.hour)}</span><div class="b-val num" id="hour2">—</div></div>
@@ -354,6 +362,7 @@ for (const L of LANGS) {
       { '@type': 'WebApplication', name: 'Worthly', url: `${base}/${L.code}/`, description: t.meta.description, image: absUrl(ogDefault(L.code)), applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: L.code, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
       { '@type': 'WebSite', name: 'Worthly', url: `${base}/`, inLanguage: LANGS.map((l) => l.code) },
       orgLd(),
+      homeFaqLd(L.code),
     ] },
     bodyClass: 'is-calc',
   }));

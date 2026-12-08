@@ -55,6 +55,13 @@ export const ET = {
     proof: 'What freelancers say',
     counter: { calc: 'calculations done on Worthly', pdf: 'documents created' },
     more: { t: 'Rate calculators by profession and country', jobs: 'By profession', countries: 'By country' },
+    trust: ['Free, no sign-up', 'Your numbers stay in your browser', 'English, العربية, Français'],
+    hfaq: { t: 'Quick answers', q: [
+      ['How is the hourly rate calculated?', 'Required revenue = (take-home income + safety margin) ÷ (1 − tax rate) + business costs. That is divided by the hours you can really bill in a year: working days minus time off, times the share of time you bill for.'],
+      ['Is Worthly free?', 'Yes. The calculator is free and needs no account. The document tools are free too: guests can export {guest} PDFs a day and a free account {limit} a day.'],
+      ['Are my numbers stored?', 'No. What you type stays in your browser and is not sent to us. We only keep anonymous visit counters.'],
+      ['Which currencies can I use?', 'Eighteen, including USD, EUR, GBP, EGP, SAR and AED. Results are shown in the currency you choose.'],
+    ] },
   },
   ar: {
     items: {
@@ -107,6 +114,13 @@ export const ET = {
     proof: 'ماذا يقول المستقلون',
     counter: { calc: 'عملية حساب تمت على Worthly', pdf: 'مستند تم إنشاؤه' },
     more: { t: 'حاسبات الأسعار حسب المهنة والدولة', jobs: 'حسب المهنة', countries: 'حسب الدولة' },
+    trust: ['مجاني وبدون تسجيل', 'أرقامك تبقى في متصفحك', 'العربية، English، Français'],
+    hfaq: { t: 'إجابات سريعة', q: [
+      ['كيف يُحسب سعر الساعة؟', 'الإيراد المطلوب = (دخلك الصافي + هامش الأمان) ÷ (1 − نسبة الضريبة) + تكاليف العمل. ثم يُقسم على الساعات التي تستطيع فوترتها فعلًا في السنة: أيام العمل ناقص الإجازات، مضروبة في نسبة الوقت الذي تفوتره.'],
+      ['هل Worthly مجاني؟', 'نعم. الحاسبة مجانية ولا تحتاج حسابًا. وأدوات المستندات مجانية أيضًا: الزائر يصدّر {guest} ملفات PDF يوميًا والحساب المجاني {limit} يوميًا.'],
+      ['هل تُحفظ أرقامي؟', 'لا. ما تكتبه يبقى في متصفحك ولا يُرسل إلينا. نحتفظ فقط بعدّادات زيارات مجهولة.'],
+      ['ما العملات المتاحة؟', 'ثماني عشرة عملة منها USD وEUR وGBP وEGP وSAR وAED. تظهر النتائج بالعملة التي تختارها.'],
+    ] },
   },
   fr: {
     items: {
@@ -159,5 +173,12 @@ export const ET = {
     proof: 'Ce que disent les freelances',
     counter: { calc: 'calculs réalisés sur Worthly', pdf: 'documents créés' },
     more: { t: 'Calculateurs par métier et par pays', jobs: 'Par métier', countries: 'Par pays' },
+    trust: ['Gratuit, sans inscription', 'Vos chiffres restent dans votre navigateur', 'English, العربية, Français'],
+    hfaq: { t: 'Réponses rapides', q: [
+      ['Comment le taux horaire est-il calculé ?', 'Revenu nécessaire = (revenu net + marge de sécurité) ÷ (1 − taux d’impôt) + charges professionnelles. On le divise par les heures réellement facturables sur l’année : jours travaillés moins congés, multipliés par la part de temps facturée.'],
+      ['Worthly est-il gratuit ?', 'Oui. Le calculateur est gratuit et sans compte. Les outils de documents aussi : les visiteurs exportent {guest} PDF par jour et un compte gratuit {limit} par jour.'],
+      ['Mes chiffres sont-ils enregistrés ?', 'Non. Ce que vous saisissez reste dans votre navigateur et ne nous est pas envoyé. Nous gardons seulement des compteurs de visites anonymes.'],
+      ['Quelles devises puis-je utiliser ?', 'Dix-huit, dont USD, EUR, GBP, EGP, SAR et AED. Les résultats s’affichent dans la devise choisie.'],
+    ] },
   },
 };
