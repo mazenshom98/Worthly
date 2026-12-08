@@ -111,6 +111,7 @@
     var gate = A && A.consume ? A.consume(o.kind, o.title) : Promise.resolve({ ok: true, guest: true, remaining: 0 });
     return gate.then(function (r) {
       if (!r.ok) { if (w) w.close(); showLimit(r); return false; }
+      try { if (window.WorthlyTrack) window.WorthlyTrack('pdf', o.kind); } catch (e) {}
       if (w) { w.document.open(); w.document.write(pageHtml(o, true)); w.document.close(); }
       else viaIframe(o);
       if (r.limit) toast(r.guest ? fill(T.leftToastGuest, { left: r.remaining, limit: W.limit || 10 }) : fill(T.leftToast, { left: r.remaining }));

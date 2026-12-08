@@ -321,3 +321,8 @@ button.copy.secondary,.copy.secondary{background:var(--surface);color:var(--acce
 .embed-credit{text-align:center;font-size:.85rem;margin:8px 0 16px}
 .tool-total{display:grid;gap:8px;margin-top:18px}.tool-total>div{display:flex;justify-content:space-between;gap:12px}.tool-total .grand{font-weight:700;font-size:1.1rem}
 .hint{color:var(--muted);font-size:.9rem}
+
+.counter{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 0}
+.counter[hidden]{display:none}
+.counter span{background:var(--accent-soft);color:var(--fg);border-radius:999px;padding:5px 14px;font-size:.92rem}
+.counter b{color:var(--accent);font-weight:700}
