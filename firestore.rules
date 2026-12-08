@@ -20,12 +20,27 @@ service cloud.firestore {
     function validProfile(uid, d) {
       return d.keys().hasOnly([
         'uid','email','displayName','photoURL','provider','emailVerified','createdAt','lastLoginAt',
-        'jobTitle','phone','country','website','linkedin','bio'
+        'jobTitle','phone','country','website','linkedin','bio','publicSlug'
       ])
       && d.uid == uid
       && optStr(d, 'displayName', 80) && optStr(d, 'jobTitle', 80) && optStr(d, 'phone', 40)
       && optStr(d, 'country', 80) && optStr(d, 'website', 200) && optStr(d, 'linkedin', 200)
-      && optStr(d, 'bio', 800) && optStr(d, 'email', 200) && optStr(d, 'photoURL', 500) && optStr(d, 'provider', 200);
+      && optStr(d, 'bio', 800) && optStr(d, 'publicSlug', 30) && optStr(d, 'email', 200) && optStr(d, 'photoURL', 500) && optStr(d, 'provider', 200);
+    }
+
+    // Public freelancer pages: anyone can read, only the owner can write. Document id = page name.
+    function validPublic(d) {
+      return d.keys().hasOnly(['uid','name','jobTitle','headline','services','rate','contact'])
+        && optStr(d, 'name', 80) && optStr(d, 'jobTitle', 80) && optStr(d, 'headline', 120)
+        && optStr(d, 'services', 600) && optStr(d, 'rate', 60) && optStr(d, 'contact', 200);
+    }
+    match /publicProfiles/{slug} {
+      allow read: if true;
+      allow create: if signedIn() && verified() && slug.matches('^[a-z0-9-]{3,30}$')
+        && request.resource.data.uid == request.auth.uid && validPublic(request.resource.data);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid && validPublic(request.resource.data);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     match /users/{uid} {
@@ -57,7 +72,7 @@ service cloud.firestore {
         allow read: if isOwner(uid) || isAdmin();
         allow create: if isOwner(uid) && verified()
           && request.resource.data.keys().hasOnly(['type','title','lang','createdAt'])
-          && request.resource.data.type in ['invoice','proposal','quote','cv','letter']
+          && request.resource.data.type in ['invoice','proposal','quote','cv','letter','contract']
           && request.resource.data.title is string && request.resource.data.title.size() <= 120
           && request.resource.data.lang in ['en','ar','fr']
           && request.resource.data.createdAt == request.time;

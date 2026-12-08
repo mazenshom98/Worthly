@@ -8,9 +8,12 @@ export const ICONS = {
   tracker: I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   cv: I('<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17c.8-2.2 2.5-3.2 4.5-3.2s3.7 1 4.5 3.2"/>'),
   letter: I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+  contract: I('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h4"/><path d="M14 3v5h5"/>'),
+  followup: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>'),
 };
-export const TOOL_ORDER = ['invoice', 'proposal', 'tracker', 'cv', 'letter'];
-export const toolHref = (code, k) => `/${code}/tools/${k === 'letter' ? 'cover-letter' : k}/`;
+export const TOOL_ORDER = ['invoice', 'proposal', 'contract', 'followup', 'tracker', 'cv', 'letter'];
+const SLUG = { letter: 'cover-letter', followup: 'payment-reminder' };
+export const toolHref = (code, k) => `/${code}/tools/${SLUG[k] || k}/`;
 
 export function toolCards(L) {
   const u = UI[L.code], arrow = L.dir === 'rtl' ? '←' : '→';
@@ -27,6 +30,12 @@ export function buildToolPages(ctx) {
   const alt = (sub) => Object.fromEntries(LANGS.map((x) => [x.code, `/${x.code}/${sub}`]));
   const page = (sub, title, description, main, scripts = '') => emit(L, sub, layout({ L, title: `${title} – Worthly`, description, sub, alts: alt(sub), main, scripts }));
   const cfgScript = (o) => `<script type="application/json" id="page-config">${jsonForHtml({ lang: L.code, locale: L.locale, ...o })}</script>`;
+  const X = u.x;
+  const faqBlock = (k) => {
+    const f = X.faq[k]; if (!f) return '';
+    const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f.q.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+    return `<section class="panel prose seo-block"><h2>${X.seoTitle}</h2><p>${esc(f.p)}</p>${f.q.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section><script type="application/ld+json">${jsonForHtml(ld)}</script>`;
+  };
   const toolJs = `<script src="/assets/tools.js?v=${hash('src/tools.js')}" defer></script>`;
   const careerJs = `<script src="/assets/career.js?v=${hash('src/career.js')}" defer></script>`;
   const toolText = {
@@ -48,29 +57,44 @@ export function buildToolPages(ctx) {
   page('tools/', u.tools.hubTitle, u.tools.hubIntro, hubMain);
 
   /* invoice */
-  const X = u.invoiceExtra, D = u.doc;
+  const IX = u.invoiceExtra, D = u.doc;
   const invoiceMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.invoice.t, u.tools.items.invoice.d)}<form id="invoice-form" class="panel" novalidate><div class="fields">${field('seller', toolText.name)}${field('sellerEmail', toolText.email, 'email')}${field('client', toolText.client)}${field('clientEmail', toolText.clientEmail, 'email', false)}${field('invNo', toolText.number)}<label class="field">${toolText.currency}<select id="invCurrency">${curOpts}</select></label>${field('invDate', toolText.date, 'date')}${field('dueDate', toolText.due, 'date')}</div>
-    <h2>${X.itemsTitle}</h2><div class="inv-head" aria-hidden="true"><span>${D.invoice.desc}</span><span>${D.invoice.qty}</span><span>${D.invoice.rate}</span><span>${D.invoice.amount}</span><span></span></div><div id="invoice-items"></div>
+    <h2>${IX.itemsTitle}</h2><div class="inv-head" aria-hidden="true"><span>${D.invoice.desc}</span><span>${D.invoice.qty}</span><span>${D.invoice.rate}</span><span>${D.invoice.amount}</span><span></span></div><div id="invoice-items"></div>
     <button type="button" class="copy secondary" id="add-invoice-item">+ ${toolText.add}</button>
-    <div class="fields"><label class="field">${X.tax}<input id="invTax" type="number" min="0" max="100" step="any" value="0"></label></div>
+    <div class="fields"><label class="field">${IX.tax}<input id="invTax" type="number" min="0" max="100" step="any" value="0"></label></div>
     <label class="field">${toolText.notes}<textarea id="invNotes" rows="3"></textarea></label>
     <div class="tool-total"><div><span>${D.invoice.subtotal}</span><b id="inv-sub" class="num">0</b></div><div><span>${D.invoice.tax}</span><b id="inv-taxv" class="num">0</b></div><div class="grand"><span>${D.invoice.total}</span><b id="invoice-total" class="num">0</b></div></div>
-    <button class="copy" type="submit">${toolText.generate}</button></form></main>${cfgScript({ doc: D, extra: X, files: { invoice: D.invoiceFile, proposal: D.proposalFile }, tracker: { empty: toolText.empty, saved: toolText.saved } })}`;
+    <button class="copy" type="submit">${toolText.generate}</button></form>${faqBlock('invoice')}</main>${cfgScript({ doc: D, extra: IX, files: { invoice: D.invoiceFile, proposal: D.proposalFile }, tracker: { empty: toolText.empty, saved: toolText.saved } })}`;
   page('tools/invoice/', u.tools.items.invoice.t, u.tools.items.invoice.d, invoiceMain, toolJs);
 
   /* proposal */
-  const proposalMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.proposal.t, u.tools.items.proposal.d)}<form id="proposal-form" class="panel" novalidate><div class="fields">${field('propName', toolText.name)}${field('propEmail', toolText.email, 'email')}${field('propClient', toolText.client)}${field('propTitle', toolText.title)}${field('propPrice', toolText.price, 'number')}<label class="field">${toolText.currency}<select id="propCurrency">${curOpts}</select></label>${field('propTimeline', toolText.timeline, 'text', false)}</div><label class="field">${toolText.scope}<textarea id="propScope" rows="4"></textarea></label><label class="field">${toolText.deliverables}<textarea id="propDeliverables" rows="3"></textarea></label><label class="field">${toolText.terms}<textarea id="propTerms" rows="3"></textarea></label><button class="copy" type="submit">${toolText.print}</button></form></main>${cfgScript({ doc: D, extra: X, files: { invoice: D.invoiceFile, proposal: D.proposalFile }, tracker: { empty: toolText.empty, saved: toolText.saved } })}`;
+  const proposalMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.proposal.t, u.tools.items.proposal.d)}<form id="proposal-form" class="panel" novalidate><label class="field tpl-pick">${X.tpl.label}<select id="propTpl"><option value="">${X.tpl.none}</option>${Object.entries(X.tpl.items).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><div class="fields">${field('propName', toolText.name)}${field('propEmail', toolText.email, 'email')}${field('propClient', toolText.client)}${field('propTitle', toolText.title)}${field('propPrice', toolText.price, 'number')}<label class="field">${toolText.currency}<select id="propCurrency">${curOpts}</select></label>${field('propTimeline', toolText.timeline, 'text', false)}</div><label class="field">${toolText.scope}<textarea id="propScope" rows="4"></textarea></label><label class="field">${toolText.deliverables}<textarea id="propDeliverables" rows="3"></textarea></label><label class="field">${toolText.terms}<textarea id="propTerms" rows="3"></textarea></label><button class="copy" type="submit">${toolText.print}</button></form>${faqBlock('proposal')}</main>${cfgScript({ doc: D, extra: IX, files: { invoice: D.invoiceFile, proposal: D.proposalFile }, tpl: X.tpl.data, tracker: { empty: toolText.empty, saved: toolText.saved } })}`;
   page('tools/proposal/', u.tools.items.proposal.t, u.tools.items.proposal.d, proposalMain, toolJs);
 
   /* tracker */
-  const trackerMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.tracker.t, toolText.saved)}<form id="tracker-form" class="panel"><div class="fields"><label class="field">${toolText.type}<select id="entryType"><option value="income">${toolText.income}</option><option value="expense">${toolText.expense}</option></select></label>${field('entryAmount', toolText.amount, 'number')}${field('entryCategory', toolText.category)}${field('entryDate', toolText.dateLabel, 'date')}</div><button class="copy" type="submit">${toolText.save}</button><p id="tracker-status" class="hint"></p></form><section class="panel"><h2>${toolText.month}</h2><div class="kpis three"><div class="kpi"><b id="income-total" class="num">0</b><span>${toolText.income}</span></div><div class="kpi"><b id="expense-total" class="num">0</b><span>${toolText.expense}</span></div><div class="kpi"><b id="net-total" class="num">0</b><span>${toolText.balance}</span></div></div><ul id="tracker-list" class="tracker-list"></ul></section></main>${cfgScript({ doc: D, extra: X, files: { invoice: D.invoiceFile, proposal: D.proposalFile }, tracker: { empty: toolText.empty, saved: toolText.saved } })}`;
+  const trackerMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.tracker.t, toolText.saved)}<form id="tracker-form" class="panel"><div class="fields"><label class="field">${toolText.type}<select id="entryType"><option value="income">${toolText.income}</option><option value="expense">${toolText.expense}</option></select></label>${field('entryAmount', toolText.amount, 'number')}${field('entryCategory', toolText.category)}${field('entryDate', toolText.dateLabel, 'date')}</div><button class="copy" type="submit">${toolText.save}</button><p id="tracker-status" class="hint"></p></form><section class="panel"><h2>${toolText.month}</h2><div class="kpis three"><div class="kpi"><b id="income-total" class="num">0</b><span>${toolText.income}</span></div><div class="kpi"><b id="expense-total" class="num">0</b><span>${toolText.expense}</span></div><div class="kpi"><b id="net-total" class="num">0</b><span>${toolText.balance}</span></div></div><ul id="tracker-list" class="tracker-list"></ul></section></main>${cfgScript({ doc: D, extra: IX, files: { invoice: D.invoiceFile, proposal: D.proposalFile }, tracker: { empty: toolText.empty, saved: toolText.saved } })}`;
   page('tools/tracker/', u.tools.items.tracker.t, u.tools.items.tracker.d, trackerMain, toolJs);
 
   /* CV + cover letter */
-  const cvMain = `<main class="wrap tool-page career">${hero(u.cv.title, u.cv.intro)}<div id="cv-app"></div></main>${cfgScript({ kind: 'cv', t: u.cv, files: { cv: u.cv.cvFile } })}`;
+  const cvMain = `<main class="wrap tool-page career">${hero(u.cv.title, u.cv.intro)}<div id="cv-app"></div>${faqBlock('cv')}</main>${cfgScript({ kind: 'cv', ats: X.ats, t: u.cv, files: { cv: u.cv.cvFile } })}`;
   page('tools/cv/', u.cv.title, u.cv.intro, cvMain, careerJs);
-  const letterMain = `<main class="wrap tool-page career">${hero(u.letter.title, u.letter.intro)}<div id="letter-app"></div></main>${cfgScript({ kind: 'letter', t: u.letter, files: { letter: u.letter.letterFile } })}`;
+  const letterMain = `<main class="wrap tool-page career">${hero(u.letter.title, u.letter.intro)}<div id="letter-app"></div>${faqBlock('letter')}</main>${cfgScript({ kind: 'letter', t: u.letter, files: { letter: u.letter.letterFile } })}`;
   page('tools/cover-letter/', u.letter.title, u.letter.intro, letterMain, careerJs);
+
+  /* contract */
+  const K = X.contract, sched0 = { en: '50% upfront, 50% on delivery.', ar: '50% مقدمًا و50% عند التسليم.', fr: '50 % à la commande, 50 % à la livraison.' }[L.code];
+  const contractMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.contract.t, u.tools.items.contract.d)}<form id="contract-form" class="panel" novalidate><div class="fields">${field('ctFName', K.fName)}${field('ctFEmail', K.fEmail, 'email', false)}${field('ctCName', K.cName)}${field('ctCEmail', K.cEmail, 'email', false)}${field('ctProject', K.project)}<label class="field">${K.currency}<select id="ctCurrency">${curOpts}</select></label>${field('ctFee', K.fee, 'number')}${field('ctDue', K.due, 'date', false)}${field('ctRev', K.revisions, 'number', false)}${field('ctNotice', K.notice, 'number', false)}${field('ctLaw', K.law, 'text', false)}</div><label class="field">${K.scope}<textarea id="ctScope" rows="4" required></textarea></label><label class="field">${K.schedule}<textarea id="ctSchedule" rows="2">${sched0}</textarea></label><p class="hint">${K.disclaimer}</p><button class="copy" type="submit">${K.build}</button></form>${faqBlock('contract')}</main>${cfgScript({ contract: K, files: { contract: K.file } })}`;
+  page('tools/contract/', u.tools.items.contract.t, u.tools.items.contract.d, contractMain, toolJs);
+
+  /* payment reminder */
+  const F = X.follow;
+  const followMain = `<main class="wrap narrow tool-page">${hero(u.tools.items.followup.t, u.tools.items.followup.d)}<form id="follow-form" class="panel" novalidate><div class="fields">${field('fuClient', F.client)}${field('fuInv', F.inv, 'text', false)}${field('fuAmount', F.amount)}${field('fuDue', F.due, 'date', false)}${field('fuYou', F.you, 'text', false)}<label class="field">${F.tone}<select id="fuTone">${Object.entries(F.tones).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><label class="field">${F.lang}<select id="fuLang">${['en', 'ar', 'fr'].map((c) => `<option value="${c}"${c === L.code ? ' selected' : ''}>${{ en: 'English', ar: 'العربية', fr: 'Français' }[c]}</option>`).join('')}</select></label></div><button class="copy" type="submit">${F.gen}</button><label class="field">${F.out}<textarea id="fuOut" rows="9"></textarea></label><div class="btn-row"><button class="copy secondary" type="button" id="fuCopy">${F.copy}</button></div></form>${faqBlock('followup')}</main>${cfgScript({ follow: F })}`;
+  page('tools/payment-reminder/', u.tools.items.followup.t, u.tools.items.followup.d, followMain, toolJs);
+
+  /* public freelancer page (viewer) */
+  const P = X.pub;
+  const pubMain = `<main class="wrap narrow tool-page"><article id="pub-card" class="panel pub-card" hidden><div class="avatar big" id="pub-av" aria-hidden="true"></div><h1 id="pub-name"></h1><p id="pub-job" class="muted"></p><p id="pub-head" class="pub-head"></p><ul id="pub-services" class="pub-services"></ul><p id="pub-rate" class="usage-line"></p><a id="pub-contact" class="copy" rel="nofollow noopener">${P.hire}</a><p class="hint" style="margin-top:18px"><a href="/${L.code}/">${P.by}</a></p></article><p id="pub-missing" class="panel" hidden>${P.notFound}</p></main>`;
+  page('u/', P.title, P.intro, pubMain, `<script>window.WORTHLY_PUB=${jsonForHtml({ notFound: P.notFound })};</script><script type="module" src="/assets/public.js?v=${hash('src/public.js')}"></script>`);
 
   /* pro */
   const proMain = `<main class="wrap narrow tool-page"><section class="lead"><h1>${toolText.pro}</h1><p>${u.tools.proInfo}</p></section><section class="panel"><h2>${toolText.plan}</h2><p>Checkout will be enabled after the Paddle vendor account, monthly price ID, and webhook are configured.</p><p><strong>${toolText.plan}</strong></p><button class="copy" type="button" disabled>Checkout setup required</button></section></main>`;
@@ -91,8 +115,9 @@ export function buildToolPages(ctx) {
     <section class="panel"><div class="plan-row"><h2>${A.plan}</h2><a class="link-more" href="/${L.code}/pro/">${A.upgrade}</a></div><p id="acc-usage" class="usage-line">${A.loading}</p><div class="meter" id="acc-meter-wrap" role="progressbar" aria-valuemin="0" aria-valuenow="0"><i id="acc-meter"></i></div><p class="hint">${A.reset}</p></section>
     <section class="panel"><h2>${A.statsTitle}</h2><div class="stat-total"><b id="acc-total" class="num">—</b><span>${A.total}</span></div><div class="kpis five" id="acc-types"></div></section>
     <section class="panel"><h2>${A.editTitle}</h2><form id="profile-form" class="stack" novalidate><div class="fields">${af('f-name', A.name, 'text', 'maxlength="80" autocomplete="name"')}${af('f-email', A.email, 'email', 'disabled')}${af('f-jobTitle', A.jobTitle, 'text', 'maxlength="80"')}${af('f-phone', A.phone, 'tel', 'maxlength="40" autocomplete="tel"')}${af('f-country', A.country, 'text', 'maxlength="80"')}${af('f-website', A.website, 'url', 'maxlength="200"')}${af('f-linkedin', A.linkedin, 'url', 'maxlength="200"')}</div><label class="field">${A.bio}<textarea id="f-bio" rows="4" maxlength="800"></textarea><small>${A.bioHint}</small></label><div class="btn-row"><button class="copy" type="submit">${A.save}</button></div><p id="acc-status" class="auth-status" role="status" aria-live="polite"></p></form></section>
+    <section class="panel"><h2>${X.pub.title}</h2><p class="hint">${X.pub.intro}</p><form id="public-form" class="stack" novalidate><div class="fields">${af('p-slug', X.pub.slug, 'text', 'maxlength="30" pattern="[a-z0-9-]{3,30}" autocapitalize="none"')}${af('p-headline', X.pub.headline, 'text', 'maxlength="120"')}${af('p-rate', X.pub.rate, 'text', 'maxlength="60"')}${af('p-contact', X.pub.contact, 'text', 'maxlength="200"')}</div><label class="field">${X.pub.services}<textarea id="p-services" rows="4" maxlength="600"></textarea></label><div class="btn-row"><button class="copy" type="submit">${X.pub.save}</button><a class="copy secondary" id="p-view" href="/${L.code}/u/" target="_blank" hidden>${X.pub.view}</a></div><p id="pub-status" class="auth-status" role="status" aria-live="polite"></p></form></section>
     <section class="panel"><h2>${A.activityTitle}</h2><ul id="acc-activity" class="activity"><li class="muted">${A.loading}</li></ul></section>
   </div></main>`;
   page('account/', A.title, A.intro, accountMain,
-    `<script>window.WORTHLY_PROFILE=${jsonForHtml({ t: A, locale: L.locale, limit: DAILY_LIMIT, authUrl: `/${L.code}/auth/`, home: `/${L.code}/` })};</script><script type="module" src="/assets/profile.js?v=${hash('src/profile.js')}"></script>`);
+    `<script>window.WORTHLY_PROFILE=${jsonForHtml({ t: A, locale: L.locale, limit: DAILY_LIMIT, authUrl: `/${L.code}/auth/`, home: `/${L.code}/`, pub: X.pub, uBase: `/${L.code}/u/` })};</script><script type="module" src="/assets/profile.js?v=${hash('src/profile.js')}"></script>`);
 }

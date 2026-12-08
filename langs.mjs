@@ -11,3 +11,6 @@ export const CURRENCIES = [
   'USD', 'EUR', 'GBP', 'EGP', 'SAR', 'AED', 'KWD', 'QAR', 'MAD', 'TND',
   'DZD', 'CAD', 'AUD', 'CHF', 'TRY', 'INR', 'NGN', 'ZAR',
 ];
+
+// Profession landing pages: default billable share (%) for the calculator.
+export const JOBS = { designer: 55, developer: 65, writer: 60, translator: 70, editor: 55 };

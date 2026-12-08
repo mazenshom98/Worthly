@@ -5,7 +5,7 @@ const P = window.WORTHLY_PROFILE || {};
 const T = P.t || {};
 const $ = (id) => document.getElementById(id);
 const fill = (s, m) => String(s || '').replace(/\{(\w+)\}/g, (x, k) => (m[k] != null ? m[k] : x));
-const TYPES = ['invoice', 'proposal', 'quote', 'cv', 'letter'];
+const TYPES = ['invoice', 'proposal', 'quote', 'cv', 'letter', 'contract'];
 const FIELDS = ['jobTitle', 'phone', 'country', 'website', 'linkedin', 'bio'];
 const dayKey = () => { const d = new Date(); return String(d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate()); };
 const fmtDate = (d) => { try { return new Intl.DateTimeFormat(P.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d); } catch { return ''; } };
@@ -40,6 +40,34 @@ async function load(fb, user) {
   try { const s = await F.getDoc(F.doc(db, 'users', user.uid)); if (s.exists()) prof = s.data(); } catch (e) { console.warn(e); }
   $('f-name').value = prof.displayName || user.displayName || '';
   FIELDS.forEach((k) => { $('f-' + k).value = prof[k] || ''; });
+
+
+  // public page
+  const PB = P.pub || {};
+  let mySlug = prof.publicSlug || '';
+  const pst = (m, k) => { $('pub-status').textContent = m || ''; $('pub-status').dataset.kind = k || ''; };
+  $('p-slug').value = mySlug;
+  const viewLink = $('p-view');
+  const setView = () => { if (mySlug) { viewLink.href = P.uBase + '?s=' + mySlug; viewLink.hidden = false; } };
+  setView();
+  if (mySlug) {
+    try { const ps = await F.getDoc(F.doc(db, 'publicProfiles', mySlug)); if (ps.exists()) { const d = ps.data(); $('p-headline').value = d.headline || ''; $('p-rate').value = d.rate || ''; $('p-contact').value = d.contact || ''; $('p-services').value = d.services || ''; } } catch (e) { console.warn(e); }
+  }
+  $('public-form').onsubmit = async (ev) => {
+    ev.preventDefault(); pst('');
+    const slug = $('p-slug').value.trim().toLowerCase();
+    if (!/^[a-z0-9-]{3,30}$/.test(slug)) return pst(PB.invalid, 'error');
+    const data = { uid: user.uid, name: $('f-name').value.trim() || user.displayName || '', jobTitle: $('f-jobTitle').value.trim(), headline: $('p-headline').value.trim(), services: $('p-services').value.trim(), rate: $('p-rate').value.trim(), contact: $('p-contact').value.trim() };
+    try {
+      const ref = F.doc(db, 'publicProfiles', slug);
+      const ex = await F.getDoc(ref);
+      if (ex.exists() && ex.data().uid !== user.uid) return pst(PB.taken, 'error');
+      await F.setDoc(ref, data);
+      if (mySlug && mySlug !== slug) { try { await F.deleteDoc(F.doc(db, 'publicProfiles', mySlug)); } catch (e) {} }
+      await F.updateDoc(F.doc(db, 'users', user.uid), { publicSlug: slug });
+      mySlug = slug; setView(); pst(PB.saved, 'success');
+    } catch (e) { console.warn(e); pst(PB.taken, 'error'); }
+  };
 
   // today's usage
   let used = 0;

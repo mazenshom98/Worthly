@@ -140,3 +140,23 @@ The limit is enforced by Firestore rules for the counter, but PDFs are generated
 **LinkedIn import.** LinkedIn gives no public API for reading a profile from a URL, so the CV page imports from LinkedIn's own data export (ZIP/CSV) or from pasted profile text. All parsing happens in the browser.
 
 Old `/tools/cv/` redirects to `/{lang}/tools/cv/`. Strings for all new features live in `ui-text.mjs`.
+
+## v3: growth features
+
+- **SEO pages:** FAQ blocks with structured data on every tool, profession pages (`/{lang}/rate/designer/`, developer, writer, translator, editor; edit text in `ui-extra.mjs`, defaults in `langs.mjs`), and two articles per language in `content/posts/`.
+- **Sharing:** the calculator can share its result as text + link or download a 1200x630 image. PDF footers now link to the site.
+- **New tools:** freelance contract (PDF, counted in the daily limit), payment reminder messages (text, not counted), proposal templates, CV vs job-description keyword match.
+- **Public page:** from the profile page a user can publish `/{lang}/u/?s=name` (Firestore `publicProfiles`). Publish the updated `firestore.rules`.
+- **PWA:** `manifest.webmanifest`, icons and a network-first `sw.js` make the site installable on phones.
+- **Marketing copy:** see `MARKETING.md`.
+- Not included (needs a server or accounts you must create): online payments (Paymob/Fawry/Paddle), tax calculator figures per country, weekly emails, referral credits.
+
+
+## معاينة الروابط (LinkedIn / فيسبوك / X / واتساب)
+
+- كل صفحة فيها الآن `og:image` و`twitter:card`. الصور في `static/og/` (1200×630): صورة لكل لغة، وصورة لكل مقال.
+- بعد إضافة مقال جديد: `npm i -D playwright && npx playwright install chromium` ثم `node tools/gen-og.mjs` لتوليد صورته (أو ضع `image:` في بيانات المقال). لو مفيش صورة، بيستخدم صورة اللغة تلقائيًا.
+- لينكدإن بيحفظ نسخة قديمة من أي رابط شافه. بعد كل نشر افتح https://www.linkedin.com/post-inspector/ وضع الرابط واضغط Inspect لتحديث المعاينة.
+- لو مفيش معاينة لسه: تأكد إن `siteUrl` في `content/settings.json` هو الدومين الفعلي.
+- روابط حساباتك (LinkedIn/X/…) من Settings تظهر في الفوتر وفي بيانات Schema.org.
+- ملفات RSS: `/en/feed.xml` و`/ar/feed.xml` و`/fr/feed.xml`.

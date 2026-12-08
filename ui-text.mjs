@@ -1,5 +1,6 @@
 // UI strings for tools, account, CV and cover letter (en / ar / fr).
 // Edit here, then run `npm run build`.
+import { X } from './ui-extra.mjs';
 export const DAILY_LIMIT = 10;   // signed-in users (must match firestore.rules)
 export const GUEST_LIMIT = 3;    // visitors without an account (stored in the browser only)
 
@@ -241,3 +242,9 @@ export const UI = {
     },
   },
 };
+
+for (const l of Object.keys(UI)) {
+  Object.assign(UI[l].tools.items, X[l].items);
+  Object.assign(UI[l].account.types, X[l].types);
+  UI[l].x = X[l];
+}

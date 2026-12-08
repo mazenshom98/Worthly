@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, cpSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { LANGS, CURRENCIES } from './langs.mjs';
+import { LANGS, CURRENCIES, JOBS } from './langs.mjs';
 import { UI, DAILY_LIMIT, GUEST_LIMIT } from './ui-text.mjs';
 import { buildToolPages, showcase, TOOL_ORDER, toolHref } from './build-tools.mjs';
 
@@ -93,6 +93,11 @@ const JS = `/assets/app.js?v=${hash('src/app.js')}`;
 const DOCJS = `/assets/doc.js?v=${hash('src/doc.js')}`;
 const ACCOUNTJS = `/assets/account.js?v=${hash('src/account.js')}`;
 const urls = [];
+const lastmod = {};
+function orgLd() {
+  const sameAs = [settings.socialFacebook, settings.socialInstagram, settings.socialLinkedIn, settings.socialX, settings.socialYouTube, settings.socialTikTok].filter((u) => /^https:\/\//i.test(String(u || '')));
+  return { '@type': 'Organization', name: 'Worthly', url: `${base}/`, logo: `${base}/icons/icon-512.png`, ...(sameAs.length ? { sameAs } : {}), ...(settings.contactEmail ? { email: settings.contactEmail } : {}) };
+}
 const has = (kind, code, slug) => data[code][kind].some((x) => x.slug === slug);
 
 /* ---------- shared pieces ---------- */
@@ -113,6 +118,45 @@ function verifyMeta() {
   return h;
 }
 
+const OG_LOCALE = { en: 'en_US', ar: 'ar_AR', fr: 'fr_FR' };
+const SHARE_TEXT = {
+  en: { label: 'Share this', copy: 'Copy link', copied: 'Link copied', cta: 'Find out your real hourly rate', ctaBtn: 'Open the free calculator' },
+  ar: { label: 'شارك المقال', copy: 'نسخ الرابط', copied: 'تم نسخ الرابط', cta: 'اعرف سعر ساعتك الحقيقي', ctaBtn: 'افتح الحاسبة المجانية' },
+  fr: { label: 'Partager', copy: 'Copier le lien', copied: 'Lien copié', cta: 'Découvrez votre vrai taux horaire', ctaBtn: 'Ouvrir le calculateur gratuit' },
+};
+// Default preview image per language; posts get their own (static/og/post-<lang>-<slug>.png, made by tools/gen-og.mjs).
+const ogDefault = (code) => `/og/og-${code}.png`;
+const ogForPost = (code, slug, meta = {}) => {
+  if (meta.image) return meta.image;
+  return existsSync(join(ROOT, 'static/og', `post-${code}-${slug}.png`)) ? `/og/post-${code}-${slug}.png` : ogDefault(code);
+};
+const absUrl = (u) => (/^https?:\/\//.test(u) ? u : `${base}${u}`);
+
+function socialMeta({ L, title, description, canonical, image, ogType = 'website', published, alt }) {
+  const img = image ? absUrl(image) : '';
+  let h = `<meta property="og:site_name" content="Worthly">\n<meta property="og:locale" content="${OG_LOCALE[L.code] || L.locale.replace('-', '_')}">\n`;
+  h += LANGS.filter((l) => l.code !== L.code).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l.code] || l.locale.replace('-', '_')}">`).join('\n') + '\n';
+  if (ogType === 'article' && published) h += `<meta property="article:published_time" content="${esc(published)}">\n`;
+  if (img) h += `<meta property="og:image" content="${esc(img)}">\n<meta property="og:image:secure_url" content="${esc(img)}">\n<meta property="og:image:type" content="image/png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(alt || title)}">\n`;
+  h += `<meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}">\n<meta name="twitter:title" content="${esc(title)}">\n<meta name="twitter:description" content="${esc(description)}">\n`;
+  if (img) h += `<meta name="twitter:image" content="${esc(img)}">\n<meta name="twitter:image:alt" content="${esc(alt || title)}">\n`;
+  return h;
+}
+
+function shareBar(L, url, title) {
+  const S = SHARE_TEXT[L.code] || SHARE_TEXT.en;
+  const u = encodeURIComponent(url), tt = encodeURIComponent(title);
+  const links = [
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+    ['X', `https://twitter.com/intent/tweet?url=${u}&text=${tt}`],
+    ['WhatsApp', `https://wa.me/?text=${tt}%20${u}`],
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+  ];
+  return `<aside class="share-box" aria-label="${esc(S.label)}"><strong>${esc(S.label)}</strong><div class="share-links">${links.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}<button type="button" data-copy-link="${esc(url)}" data-done="${esc(S.copied)}">${esc(S.copy)}</button></div></aside>
+<aside class="post-cta"><p>${esc(S.cta)}</p><a class="copy" href="/${L.code}/">${esc(S.ctaBtn)}</a></aside>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-copy-link]');if(!b)return;var u=b.getAttribute('data-copy-link'),d=b.getAttribute('data-done'),o=b.textContent;function ok(){b.textContent=d;setTimeout(function(){b.textContent=o},1800)}if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,function(){prompt('',u)});else prompt('',u)});</script>`;
+}
+
 function headExtras() {
   let h = '';
   // Script that an ad network asks you to put in the page head: Settings -> adHeadCode.
@@ -122,7 +166,7 @@ function headExtras() {
   return h;
 }
 
-function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = '', scripts = '' }) {
+function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = '', scripts = '', image, ogType = 'website', published }) {
   const { t, pages } = data[L.code];
   const canonical = base ? `${base}/${L.code}/${sub}` : '';
   const alternateLinks = Object.keys(alts).map((c) => `<link rel="alternate" hreflang="${c}" href="${base}${alts[c]}">`).join('\n');
@@ -151,17 +195,22 @@ function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = ''
 ${verifyMeta()}${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 ${alternateLinks}
 ${xDefault}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 ${canonical ? `<meta property="og:url" content="${canonical}">` : ''}
+${socialMeta({ L, title, description, canonical, image: base ? (image || ogDefault(L.code)) : '', ogType, published })}${base ? `<link rel="alternate" type="application/rss+xml" title="Worthly – ${esc(L.name)}" href="${base}/${L.code}/feed.xml">\n` : ''}
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A7A66">
+<meta name="author" content="Worthly">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="${CSS}">
 ${jsonld ? `<script type="application/ld+json">${jsonForHtml(jsonld)}</script>` : ''}
-<script>window.WORTHLY=${jsonForHtml({ lang: L.code, locale: L.locale, dir: L.dir, base: `/${L.code}/`, limit: DAILY_LIMIT, guestLimit: GUEST_LIMIT, i18n: { common: UI[L.code].common, nav: UI[L.code].nav } })};</script>
+<script>window.WORTHLY=${jsonForHtml({ lang: L.code, locale: L.locale, dir: L.dir, base: `/${L.code}/`, site: base, limit: DAILY_LIMIT, guestLimit: GUEST_LIMIT, i18n: { common: UI[L.code].common, nav: UI[L.code].nav } })};</script>
 <script src="${DOCJS}" defer></script>
 ${headExtras()}</head>
 <body class="${bodyClass}">
@@ -209,13 +258,15 @@ function numField(id, label, hint, unit, attrs, val) {
     ${hint ? `<small>${esc(hint)}</small>` : ''}</div>`;
 }
 
-function calcMain(L) {
+function calcMain(L, job) {
   const t = data[L.code].t;
   const items = (t.affiliates && t.affiliates.items) || [];
   const aff = items.length ? `<section class="panel affiliates"><h2>${esc(t.affiliates.title)}</h2>
     <ul>${items.map((i) => `<li><a href="${esc(i.url)}" rel="sponsored nofollow noopener" target="_blank"><strong>${esc(i.title)}</strong></a><span>${esc(i.text || '')}</span></li>`).join('')}</ul>
     <p class="disclosure">${esc(t.affiliates.disclosure)}</p></section>` : '';
+  const U = UI[L.code], J = job ? U.x.jobs[job] : null;
   const cfg = {
+    preset: !!job, share: U.x.share, site: base,
     lang: L.code, locale: L.locale, currencies: CURRENCIES, defaultCurrency: t.currency.default,
     quote: UI[L.code].quote, files: { quote: UI[L.code].doc.quoteFile },
     strings: {
@@ -226,7 +277,7 @@ function calcMain(L) {
     },
   };
   return `<main class="wrap">
-<section class="lead"><h1>${esc(t.hero.title)}</h1><p>${esc(t.hero.text)}</p>
+<section class="lead"><h1>${esc(job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title)}</h1><p>${esc(job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text)}</p>${job ? `<ul class="job-tips">${J.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <div class="cur"><label for="cur">${esc(t.currency.label)}</label><select id="cur"></select></div></section>
 <div class="grid">
   <div class="col">
@@ -242,7 +293,7 @@ function calcMain(L) {
         ${numField('days', t.time.days, '', t.time.days_unit, 'min="1" max="7" step="0.5"', 5)}
         ${numField('hours', t.time.hours, '', t.time.hours_unit, 'min="1" max="16" step="0.5"', 8)}
         ${numField('off', t.time.off, t.time.off_hint, t.time.off_unit, 'min="0" max="40" step="1"', 5)}
-        ${rangeField('share', t.time.share, t.time.share_hint, 20, 90, 5, 60)}
+        ${rangeField('share', t.time.share, t.time.share_hint, 20, 90, 5, job ? JOBS[job] : 60)}
       </div></section>
     <section class="panel"><h2>${esc(t.scenarios.title)}</h2><p class="hint">${esc(t.scenarios.hint)}</p>
       <div class="tbl"><table><thead><tr><th>${esc(t.scenarios.col_share)}</th><th>${esc(t.scenarios.col_hour)}</th><th>${esc(t.scenarios.col_day)}</th></tr></thead><tbody id="scen"></tbody></table></div></section>
@@ -259,6 +310,7 @@ function calcMain(L) {
       </div>
       <div class="split" id="split" role="img"></div>
       <ul class="legend" id="legend"></ul>
+      <div class="share-row"><button class="copy secondary" id="share-btn" type="button">${esc(U.x.share.btn)}</button><button class="copy secondary" id="share-img" type="button">${esc(U.x.share.img)}</button></div>
     </section>
     <section class="panel"><h2>${esc(t.project.title)}</h2>
       <div class="fields">
@@ -271,6 +323,7 @@ function calcMain(L) {
   </aside>
 </div>
 ${showcase(L)}
+<nav class="jobs-links" aria-label="${esc(U.x.jobPage.h1.replace('{job}', '…'))}">${Object.keys(JOBS).map((k) => `<a href="/${L.code}/rate/${k}/">${esc(U.x.jobs[k].n)}</a>`).join('')}</nav>
 ${adSlot()}
 ${aff}
 <p class="note">${esc(t.note)}</p>
@@ -290,9 +343,22 @@ for (const L of LANGS) {
   emit(L, '', layout({
     L, title: t.meta.title, description: t.meta.description, sub: '', alts,
     main: calcMain(L),
-    jsonld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Worthly', applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: L.code, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+    jsonld: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebApplication', name: 'Worthly', url: `${base}/${L.code}/`, description: t.meta.description, image: absUrl(ogDefault(L.code)), applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: L.code, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+      { '@type': 'WebSite', name: 'Worthly', url: `${base}/`, inLanguage: LANGS.map((l) => l.code) },
+      orgLd(),
+    ] },
     bodyClass: 'is-calc',
   }));
+
+  // profession landing pages (same calculator, own content and defaults)
+  for (const job of Object.keys(JOBS)) {
+    const J = UI[L.code].x.jobs[job], jp = UI[L.code].x.jobPage;
+    emit(L, `rate/${job}/`, layout({
+      L, title: jp.h1.replace('{job}', J.n), description: jp.p.replace(/\{job\}/g, J.n), sub: `rate/${job}/`,
+      alts: Object.fromEntries(LANGS.map((l) => [l.code, `/${l.code}/rate/${job}/`])), main: calcMain(L, job), bodyClass: 'is-calc',
+    }));
+  }
 
   // tools hub, invoice, proposal, tracker, CV, cover letter, pro, auth and account pages
   buildToolPages({ L, LANGS, CURRENCIES, layout, emit, hash, jsonForHtml, esc });
@@ -307,19 +373,28 @@ for (const L of LANGS) {
     main: `<main class="wrap narrow"><h1 class="page-title">${esc(t.blog.title)}</h1>${list}${adSlot()}</main>`,
   }));
 
+  // RSS feed (also lets LinkedIn/Feedly/Zapier-style tools pick up new posts)
+  if (base) {
+    const items = posts.map((p) => { const link = `${base}/${L.code}/blog/${p.slug}/`; return `<item><title>${esc(p.meta.title || p.slug)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid><description>${esc(p.meta.description || '')}</description>${p.meta.date ? `<pubDate>${new Date(p.meta.date).toUTCString()}</pubDate>` : ''}<enclosure url="${absUrl(ogForPost(L.code, p.slug, p.meta))}" type="image/png" length="0"/></item>`; }).join('');
+    write(`${L.code}/feed.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Worthly – ${esc(t.blog.title)}</title><link>${base}/${L.code}/blog/</link><description>${esc(t.meta.description)}</description><language>${L.code}</language>${items}</channel></rss>\n`);
+  }
+
   // posts
   for (const p of posts) {
     const pAlts = Object.fromEntries(LANGS.filter((l) => has('posts', l.code, p.slug)).map((l) => [l.code, `/${l.code}/blog/${p.slug}/`]));
     const sw = { ...Object.fromEntries(LANGS.map((l) => [l.code, `/${l.code}/blog/`])), ...pAlts };
+    if (p.meta.date) lastmod[`/${L.code}/blog/${p.slug}/`] = String(p.meta.date).slice(0, 10);
     emit(L, `blog/${p.slug}/`, layout({
       L, title: `${p.meta.title || p.slug} – Worthly`, description: p.meta.description || t.meta.description, sub: `blog/${p.slug}/`,
+      image: ogForPost(L.code, p.slug, p.meta), ogType: 'article', published: p.meta.date,
       alts: pAlts, main: `<main class="wrap narrow"><article class="prose">
 <p class="crumb"><a href="/${L.code}/blog/">${esc(t.blog.back)}</a></p>
 <h1>${esc(p.meta.title || p.slug)}</h1>
 <p class="meta">${esc(t.blog.published)} <time datetime="${esc(p.meta.date || '')}">${esc(fmtDate(p.meta.date))}</time></p>
 ${mdToHtml(p.body)}
+${base ? shareBar(L, `${base}/${L.code}/blog/${p.slug}/`, p.meta.title || p.slug) : ''}
 </article>${adSlot()}</main>`,
-      jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.meta.title, datePublished: p.meta.date, inLanguage: L.code },
+      jsonld: { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, image: absUrl(ogForPost(L.code, p.slug, p.meta)), datePublished: p.meta.date, dateModified: p.meta.date, inLanguage: L.code, mainEntityOfPage: `${base}/${L.code}/blog/${p.slug}/`, author: { '@type': 'Organization', name: 'Worthly', url: `${base}/` }, publisher: orgLd() },
     }).replace(/(<div class="langs"[^>]*>)([\s\S]*?)(<\/div>)/, (m, a, _b, c) => a + LANGS.map((l) => `<a lang="${l.code}" hreflang="${l.code}" href="${sw[l.code]}"${l.code === L.code ? ' aria-current="true"' : ''}>${esc(l.name)}</a>`).join('') + c));
   }
 
@@ -338,11 +413,15 @@ ${mdToHtml(p.body)}
 const codes = LANGS.map((l) => l.code);
 write('index.html', `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Worthly</title>
+<title>${esc(data.en.t.meta.title)}</title>
 <meta name="description" content="${esc(data.en.t.meta.description)}">
 ${verifyMeta()}${base ? `<link rel="canonical" href="${base}/en/">` : ''}
 ${LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${base}/${l.code}/">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${base}/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(data.en.t.meta.title)}">
+<meta property="og:description" content="${esc(data.en.t.meta.description)}">
+${base ? `<meta property="og:url" content="${base}/">\n` : ''}${socialMeta({ L: LANGS.find((l) => l.code === 'en') || LANGS[0], title: data.en.t.meta.title, description: data.en.t.meta.description, canonical: base, image: base ? ogDefault('en') : '' })}<link rel="icon" href="/icons/icon-192.png">
 <noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript>
 <script>(function(){var ok=${jsonForHtml(codes)};var l=((navigator.language||'en')+'').slice(0,2).toLowerCase();location.replace('/'+(ok.indexOf(l)>-1?l:'en')+'/');})();</script>
 </head><body style="font-family:system-ui,sans-serif;padding:2rem"><p>${LANGS.map((l) => `<a href="/${l.code}/" hreflang="${l.code}">${esc(l.name)}</a>`).join(' · ')}</p></body></html>
@@ -356,7 +435,7 @@ write('404.html', `<!doctype html>
 write('tools/cv/index.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>CV Generator | Worthly</title><script>(function(){var ok=${jsonForHtml(codes)};var l=((navigator.language||'en')+'').slice(0,2).toLowerCase();location.replace('/'+(ok.indexOf(l)>-1?l:'en')+'/tools/cv/');})();</script><noscript><meta http-equiv="refresh" content="0;url=/en/tools/cv/"></noscript></head><body><a href="/en/tools/cv/">CV Generator</a></body></html>\n`);
 
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.filter((u) => !/\/(account|auth)\/$/.test(u)).map((u) => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.filter((u) => !/\/(account|auth)\/$/.test(u)).map((u) => `  <url><loc>${base}${u}</loc>${lastmod[u] ? `<lastmod>${lastmod[u]}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 if (settings.adsenseClient) write('ads.txt', `google.com, ${settings.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 
 console.log(`Built ${urls.length} pages in ${LANGS.length} languages -> dist/`);
