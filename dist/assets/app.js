@@ -42,7 +42,7 @@
   var savedCur = safe(function () { return localStorage.getItem('worthly:cur'); });
   curSel.value = cfg.currencies.indexOf(savedCur) > -1 ? savedCur : (cfg.currencies.indexOf(cfg.defaultCurrency) > -1 ? cfg.defaultCurrency : 'USD');
   var saved = safe(function () { return JSON.parse(localStorage.getItem('worthly') || 'null'); });
-  if (saved) IDS.forEach(function (id) { if (saved[id] != null && $(id)) $(id).value = saved[id]; });
+  if (saved && !cfg.preset) IDS.forEach(function (id) { if (saved[id] != null && $(id)) $(id).value = saved[id]; });
 
   function val(id) { var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; }
   function money(n) { return isFinite(n) ? fmt.format(Math.round(n)) : '—'; }
@@ -142,6 +142,37 @@
       D.exportPdf({ kind: 'quote', title: cfg.files.quote + ' - ' + m(total), html: html });
     });
   }
+
+  /* share result: text + link, and a downloadable image card */
+  function currentHour() {
+    var p = { goal: val('goal'), exp: val('exp'), tax: val('tax'), buffer: val('buffer'), days: val('days'), hours: val('hours'), off: val('off') };
+    var r = rate(compute(p).revenue, p, val('share'));
+    return r;
+  }
+  var sb = $('share-btn');
+  if (sb) sb.addEventListener('click', function () {
+    var r = currentHour(); if (!r) return;
+    var url = (cfg.site || location.origin) + '/' + cfg.lang + '/';
+    var text = fill(cfg.share.text, { rate: money(r.hour) });
+    if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+    var full = text + ' ' + url;
+    function ok() { if (window.WorthlyDoc) window.WorthlyDoc.toast(cfg.share.copied); }
+    try { navigator.clipboard.writeText(full).then(ok, function () {}); } catch (e) {}
+  });
+  var si = $('share-img');
+  if (si) si.addEventListener('click', function () {
+    var r = currentHour(); if (!r) return;
+    var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 1200, 630); grad.addColorStop(0, '#0A7A66'); grad.addColorStop(1, '#064c40');
+    g.fillStyle = grad; g.fillRect(0, 0, 1200, 630);
+    var rtl = document.documentElement.dir === 'rtl'; g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.fillStyle = '#fff';
+    var fam = '"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif';
+    g.font = '600 46px ' + fam; g.globalAlpha = .9; g.fillText(cfg.share.title, 600, 190);
+    g.globalAlpha = 1; g.font = '700 190px ' + fam; g.fillText(money(r.hour), 600, 390);
+    g.globalAlpha = .85; g.font = '500 42px ' + fam; g.fillText(money(r.day) + ' / ' + (cfg.lang === 'ar' ? 'يوم' : cfg.lang === 'fr' ? 'jour' : 'day'), 600, 465);
+    g.font = '500 34px ' + fam; g.fillText(cfg.share.sub + '  •  ' + String(cfg.site || location.host).replace(/^https?:\/\//, ''), 600, 570);
+    c.toBlob(function (b) { if (!b) return; var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'worthly-rate.png'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png');
+  });
 
   render();
 })();

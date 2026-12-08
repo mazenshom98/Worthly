@@ -137,7 +137,8 @@
         '<section class="panel"><h2>' + esc(T.education) + '</h2>' + eduH + '<button type="button" class="copy secondary" data-add="edu">+ ' + esc(T.addEdu) + '</button></section>' +
         '<section class="panel"><div class="fields one"><label class="field">' + esc(T.skills) + '<textarea data-path="skills" rows="2">' + esc(state.skills) + '</textarea></label>' +
         '<label class="field">' + esc(T.languages) + '<textarea data-path="languages" rows="1">' + esc(state.languages) + '</textarea></label>' +
-        '<label class="field">' + esc(T.certs) + '<textarea data-path="certs" rows="3">' + esc(state.certs) + '</textarea></label></div></section>';
+        '<label class="field">' + esc(T.certs) + '<textarea data-path="certs" rows="3">' + esc(state.certs) + '</textarea></label></div></section>' +
+        '<section class="panel"><h2>' + esc(C.ats.title) + '</h2><textarea id="ats-jd" rows="4" placeholder="' + esc(C.ats.ph) + '"></textarea><button type="button" class="copy secondary" id="ats-run" style="margin-top:10px">' + esc(C.ats.btn) + '</button><div id="ats-out" aria-live="polite"></div></section>';
     }
     host.innerHTML =
       '<section class="panel import"><h2>' + esc(T.importTitle) + '</h2><p class="hint">' + esc(T.importIntro) + '</p><div class="import-grid">' +
@@ -324,6 +325,24 @@
       e.target.value = '';
     });
     $('li-import').addEventListener('click', function () { apply(parseText($('li-paste').value)); });
+
+
+    /* ---------- job description match ---------- */
+    var A2 = C.ats;
+    var STOP = /^(the|and|for|with|that|this|from|you|your|are|will|have|has|our|their|they|but|not|all|can|who|what|about|into|such|more|other|work|working|team|role|years|year|experience|ability|strong|skills|including|etc|une|des|les|pour|avec|dans|sur|par|est|sont|vous|nous|votre|notre|aux|que|qui|cette|ces|son|ses|plus|être|avoir|sans|entre|mais|ou|et|في|من|على|إلى|عن|مع|هذا|هذه|التي|الذي|أن|أو|كما|لدى|ذات|خبرة|سنوات|لديه|يجب|مثل)$/i;
+    var words = function (t) { return (String(t).toLowerCase().match(/[a-zà-ÿ0-9#+.]{3,}|[\u0600-\u06FF]{3,}/gi) || []).map(function (w) { return w.replace(/^\.+|\.+$/g, ''); }).filter(function (w) { return w.length > 2; }); };
+    function runAts() {
+      var jd = words($('ats-jd').value).filter(function (w) { return !STOP.test(w); });
+      if (!jd.length) return;
+      var freq = {}; jd.forEach(function (w) { freq[w] = (freq[w] || 0) + 1; });
+      var keys = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a] || b.length - a.length; }).slice(0, 25);
+      var p = state.p, cvText = [p.title, p.summary, state.skills, state.languages, state.certs, state.exp.map(function (e) { return [e.role, e.company, e.desc].join(' '); }).join(' '), state.edu.map(function (e) { return e.degree + ' ' + e.school; }).join(' ')].join(' ').toLowerCase();
+      var hit = keys.filter(function (k) { return cvText.indexOf(k) > -1; }), miss = keys.filter(function (k) { return cvText.indexOf(k) < 0; });
+      var pct = Math.round((hit.length / keys.length) * 100);
+      var chips = function (a, cls) { return a.length ? '<div class="chips ats-chips ' + cls + '">' + a.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>' : ''; };
+      $('ats-out').innerHTML = '<p class="usage-line">' + esc(A2.score) + ': <b class="num">' + pct + '%</b></p><div class="meter"><i style="width:' + pct + '%"></i></div><h3>' + esc(A2.missing) + '</h3>' + chips(miss, 'miss') + '<h3>' + esc(A2.ok) + '</h3>' + chips(hit, 'ok') + '<p class="hint">' + esc(A2.hint) + '</p>';
+    }
+    host.addEventListener('click', function (e) { if (e.target.id === 'ats-run') runAts(); });
 
     window.WorthlyCareer = { parseText: parseText, fromCsv: fromCsv, readZip: readZip, buildCv: buildCv, parseCsv: parseCsv };
     refresh();

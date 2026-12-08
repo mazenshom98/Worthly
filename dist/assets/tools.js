@@ -127,4 +127,61 @@
     $('tracker-list').addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b) { entries.splice(+b.dataset.del, 1); persist(); draw(); } });
     draw();
   }
+
+  /* ---------- proposal templates ---------- */
+  var tp = $('propTpl');
+  if (tp && C.tpl) tp.addEventListener('change', function () {
+    var d = C.tpl[tp.value]; if (!d) return;
+    $('propScope').value = d.scope; $('propDeliverables').value = d.del; $('propTerms').value = d.terms;
+  });
+
+  /* ---------- contract ---------- */
+  var ct = $('contract-form');
+  if (ct) {
+    var K = C.contract, KT = K.t, S = K.sections;
+    $('ctRev').value = 2; $('ctNotice').value = 14;
+    var sc2 = null; try { sc2 = localStorage.getItem('worthly:cur'); } catch (e) {}
+    if (sc2) $('ctCurrency').value = sc2;
+    ct.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!$('ctFName').value.trim() || !$('ctCName').value.trim() || !$('ctProject').value.trim() || !$('ctScope').value.trim() || !$('ctFee').value) { ct.reportValidity && ['ctFName', 'ctCName', 'ctProject', 'ctScope', 'ctFee'].some(function (id) { if (!$(id).value.trim()) { $(id).focus(); return true; } }); return; }
+      var f = function (tpl, m) { return D.fill(tpl, m); };
+      var fee = money($('ctFee').value, $('ctCurrency').value);
+      var p = function (t) { return '<p>' + esc(t) + '</p>'; };
+      var h = function (t) { return '<h2>' + esc(t) + '</h2>'; };
+      var date = ($('ctDue').value ? dateStr($('ctDue').value) : '—');
+      var html = '<div class="top"><div><h1>' + esc(K.title) + '</h1><p style="margin-top:6px;font-weight:600">' + esc($('ctProject').value) + '</p></div><div class="meta"><div><b>' + esc(K.date) + '</b> ' + esc(dateStr(iso(new Date()))) + '</div></div></div>' +
+        '<div class="parties"><div><div class="lbl">' + esc(K.freelancer) + '</div><div class="who">' + esc($('ctFName').value) + '</div><div>' + esc($('ctFEmail').value) + '</div></div><div><div class="lbl">' + esc(K.client) + '</div><div class="who">' + esc($('ctCName').value) + '</div><div>' + esc($('ctCEmail').value) + '</div></div></div>' +
+        p(f(KT.agreement, { f: $('ctFName').value, c: $('ctCName').value, p: $('ctProject').value })).replace('<p>', '<p style="margin-top:18px">') +
+        h(S.s1) + '<p>' + esc(f(KT.services, { s: '' })) + '</p><p>' + nl($('ctScope').value) + '</p>' +
+        h(S.s2) + p(f(KT.fee, { fee: fee, t: $('ctSchedule').value.trim() || '—' })) +
+        h(S.s3) + p(f(KT.delivery, { d: date, r: $('ctRev').value || 0 })) +
+        h(S.s4) + p(KT.own) + h(S.s5) + p(KT.conf) +
+        h(S.s6) + p(f(KT.term, { n: $('ctNotice').value || 14 })) +
+        ($('ctLaw').value.trim() ? h(S.s7) + p(f(KT.law, { l: $('ctLaw').value.trim() })) : '') +
+        h(S.sign) + '<div class="parties" style="margin-top:34px"><div style="border-top:1px solid #13211D;padding-top:6px">' + esc($('ctFName').value) + '<br><small>' + esc(K.freelancer) + '</small></div><div style="border-top:1px solid #13211D;padding-top:6px">' + esc($('ctCName').value) + '<br><small>' + esc(K.client) + '</small></div></div>' +
+        '<p style="margin-top:22px;color:#6b7a74;font-size:11px">' + esc(K.disclaimer) + '</p>';
+      D.exportPdf({ kind: 'contract', title: C.files.contract + ' - ' + $('ctProject').value, html: html });
+    });
+  }
+
+  /* ---------- payment reminder (text only, not counted) ---------- */
+  var fu = $('follow-form');
+  if (fu) {
+    var MSG = {
+      en: { friendly: 'Hi {client},\n\nI hope you are well. This is a friendly reminder that invoice {inv} for {amount} was due on {due}. If it has already been paid, please ignore this message; otherwise I would appreciate it if you could arrange payment soon.\n\nThank you!\n{you}', firm: 'Hello {client},\n\nInvoice {inv} for {amount} was due on {due} and is now overdue. Please arrange payment within the next 3 days, or let me know when I can expect it.\n\nRegards,\n{you}', final: 'Dear {client},\n\nThis is a final reminder that invoice {inv} for {amount}, due on {due}, remains unpaid. Please pay within 48 hours. Otherwise I will have to pause further work and apply the late-payment terms of our agreement.\n\nRegards,\n{you}' },
+      ar: { friendly: 'مرحبًا {client}،\n\nأتمنى أن تكون بخير. هذا تذكير ودّي بأن الفاتورة {inv} بمبلغ {amount} كان موعد استحقاقها {due}. إذا تم السداد فيرجى تجاهل الرسالة، وإلا فسأكون ممتنًا لو رتّبتم السداد قريبًا.\n\nشكرًا لكم،\n{you}', firm: 'السيد/ة {client}،\n\nالفاتورة {inv} بمبلغ {amount} كان موعد استحقاقها {due} وقد تأخر سدادها. يرجى ترتيب الدفع خلال 3 أيام أو إبلاغي بالموعد المتوقع.\n\nمع التحية،\n{you}', final: 'السيد/ة {client}،\n\nهذا تذكير أخير بأن الفاتورة {inv} بمبلغ {amount} المستحقة بتاريخ {due} ما زالت غير مسددة. يرجى السداد خلال 48 ساعة، وإلا سأضطر لإيقاف العمل وتطبيق شروط التأخير الواردة في اتفاقنا.\n\nمع التحية،\n{you}' },
+      fr: { friendly: 'Bonjour {client},\n\nJ’espère que vous allez bien. Petit rappel : la facture {inv} de {amount} était due le {due}. Si elle a déjà été réglée, ignorez ce message ; sinon, je vous remercie de bien vouloir procéder au paiement prochainement.\n\nMerci !\n{you}', firm: 'Bonjour {client},\n\nLa facture {inv} de {amount} était due le {due} et est désormais en retard. Merci de procéder au paiement sous 3 jours ou de m’indiquer la date prévue.\n\nCordialement,\n{you}', final: 'Madame, Monsieur {client},\n\nCeci est une dernière relance : la facture {inv} de {amount}, due le {due}, reste impayée. Merci de régler sous 48 heures. À défaut, je devrai suspendre mes travaux et appliquer les pénalités de retard prévues au contrat.\n\nCordialement,\n{you}' }
+    };
+    fu.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var lang = $('fuLang').value, due = $('fuDue').value ? dateStr($('fuDue').value) : '—';
+      $('fuOut').value = D.fill(MSG[lang][$('fuTone').value], { client: $('fuClient').value.trim() || '—', inv: $('fuInv').value.trim() || '—', amount: $('fuAmount').value.trim() || '—', due: due, you: $('fuYou').value.trim() });
+    });
+    $('fuCopy').addEventListener('click', function () {
+      var b = $('fuCopy'), o = b.getAttribute('data-l') || b.textContent; b.setAttribute('data-l', o);
+      try { navigator.clipboard.writeText($('fuOut').value).then(function () { b.textContent = C.follow.copied; setTimeout(function () { b.textContent = o; }, 1500); }); } catch (e) { $('fuOut').select(); }
+    });
+    whenUser(function (p) { if (p && !$('fuYou').value) $('fuYou').value = p.displayName || ''; });
+  }
 })();
