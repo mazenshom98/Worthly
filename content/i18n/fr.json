@@ -71,7 +71,7 @@
     "copy_failed": "Sélectionnez le texte et copiez-le",
     "summary": "Devis\nTemps estimé : {hours} heures\nPrix : {price}"
   },
-  "note": "Chiffre d'affaires requis = (revenu net + marge de sécurité) ÷ (1 − taux d'imposition) + charges, divisé par le nombre de jours facturés par an. Il s'agit d'une estimation pour fixer vos prix, pas d'un conseil fiscal.",
+  "note": "Tout ce dont les freelances ont besoin, en un seul endroit.",
   "affiliates": {
     "title": "Outils utilisés par les freelances",
     "disclosure": "Certains liens sont des liens d'affiliation. Nous pouvons percevoir une commission sans frais supplémentaires pour vous.",
