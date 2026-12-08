@@ -326,3 +326,6 @@ button.copy.secondary,.copy.secondary{background:var(--surface);color:var(--acce
 .counter[hidden]{display:none}
 .counter span{background:var(--accent-soft);color:var(--fg);border-radius:999px;padding:5px 14px;font-size:.92rem}
 .counter b{color:var(--accent);font-weight:700}
+
+.more-links{margin:18px 0 6px}.more-links summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}
+.more-links .ml-h{margin:10px 0 6px;color:var(--muted);font-size:.85rem}
