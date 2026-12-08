@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Générateur de factures – Worthly</title>
-<meta name="description" content="Générateur de factures">
+<meta name="description" content="Factures détaillées avec taxe, prêtes à envoyer en PDF.">
+<meta name="google-site-verification" content="AjT9sYRaVA7AEL3YKubQk0RfZQ1KYpFDoXAIKyktQPI">
 <link rel="canonical" href="https://worthly.pages.dev/fr/tools/invoice/">
 <link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/tools/invoice/">
 <link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/tools/invoice/">
@@ -12,14 +13,16 @@
 <link rel="alternate" hreflang="x-default" href="https://worthly.pages.dev/en/tools/invoice/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Générateur de factures – Worthly">
-<meta property="og:description" content="Générateur de factures">
+<meta property="og:description" content="Factures détaillées avec taxe, prêtes à envoyer en PDF.">
 <meta property="og:url" content="https://worthly.pages.dev/fr/tools/invoice/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+<link rel="stylesheet" href="/assets/style.css?v=0cd6308e">
 
+<script>window.WORTHLY={"lang":"fr","locale":"fr-FR","dir":"ltr","base":"/fr/","limit":10,"guestLimit":3,"i18n":{"common":{"watermark":"Généré par Worthly","preparing":"Préparation de votre PDF…","docReady":"Votre document est prêt. Choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.","docPrint":"Enregistrer en PDF / Imprimer","popupBlocked":"Votre navigateur a bloqué la fenêtre PDF. Autorisez les pop-ups pour ce site puis réessayez.","verifyFail":"Impossible de vérifier votre limite quotidienne. Vérifiez votre connexion et réessayez.","limitTitle":"Limite quotidienne atteinte","limitGuest":"Vous avez utilisé vos {used} exports gratuits du jour. Créez un compte gratuit pour obtenir {limit} exports par jour.","limitUser":"Vous avez utilisé vos {limit} exports gratuits du jour. Le compteur repart à 00:00 UTC, ou passez à Pro pour plus.","createAccount":"Créer un compte gratuit","upgrade":"Passer à Pro","close":"Fermer","leftToast":"PDF prêt. Il vous reste {left} exports aujourd’hui.","leftToastGuest":"PDF prêt. Il vous reste {left} exports gratuits aujourd’hui. Inscrivez-vous gratuitement pour en avoir {limit} par jour."},"nav":{"tools":"Outils","login":"Connexion / Inscription","profile":"Mon profil","signout":"Déconnexion"}}};</script>
+<script src="/assets/doc.js?v=389cadda" defer></script>
 </head>
 <body class="">
 <header class="site"><div class="wrap head">
@@ -27,8 +30,8 @@
   <nav aria-label="Main">
     <a href="/fr/">Calculateur</a>
     <a href="/fr/blog/">Guides</a>
-    <a href="/fr/tools/">Outils</a>
-    <a href="/fr/auth/">Connexion</a>
+    <div class="nav-drop"><a href="/fr/tools/" aria-current="page">Outils <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="drop"><a href="/fr/tools/invoice/">Générateur de factures</a><a href="/fr/tools/proposal/">Générateur de propositions</a><a href="/fr/tools/tracker/">Suivi des revenus et dépenses</a><a href="/fr/tools/cv/">Générateur de CV</a><a href="/fr/tools/cover-letter/">Générateur de lettre de motivation</a></div></div>
+    <a class="nav-auth" href="/fr/auth/">Connexion / Inscription</a>
   </nav>
   <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/tools/invoice/">English</a><a lang="ar" hreflang="ar" href="/ar/tools/invoice/">العربية</a><a lang="fr" hreflang="fr" href="/fr/tools/invoice/" aria-current="true">Français</a></div>
 </div></header>
@@ -88,7 +91,13 @@
   font-weight: bold;
 }
 </style></div></div>
-<main class="wrap narrow tool-page"><section class="lead"><h1>Générateur de factures</h1><p>Offre gratuite · Pro retire la mention Worthly des fichiers exportés.</p></section><form id="invoice-form" class="panel"><div class="fields"><label class="field">Votre nom / entreprise<input id="seller" type="text" required></label><label class="field">Votre e-mail<input id="sellerEmail" type="email" required></label><label class="field">Nom du client<input id="client" type="text" required></label><label class="field">E-mail du client<input id="clientEmail" type="email" required></label><label class="field">Numéro de facture<input id="invNo" type="text" required></label><label class="field">Date<input id="invDate" type="date" required></label><label class="field">Date d’échéance<input id="dueDate" type="date" required></label><label class="field">Devise<select id="invCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>EGP</option><option>SAR</option><option>AED</option><option>KWD</option><option>QAR</option><option>MAD</option><option>TND</option><option>DZD</option><option>CAD</option><option>AUD</option><option>CHF</option><option>TRY</option><option>INR</option><option>NGN</option><option>ZAR</option></select></label></div><h2>Description</h2><div id="invoice-items"><div class="fields invoice-line"><input aria-label="Description" placeholder="Description" class="item-desc"><input aria-label="Qté" type="number" min="1" value="1" class="item-qty"><input aria-label="Prix unitaire" type="number" min="0" step="0.01" value="0" class="item-rate"></div></div><button type="button" class="copy secondary" id="add-invoice-item">Ajouter une ligne</button><label class="field">Notes / conditions<textarea id="invNotes" rows="3"></textarea></label><div class="tool-total"><strong>Total: <span id="invoice-total">0.00</span></strong></div><button class="copy" type="submit">Télécharger PDF</button></form></main>
+<main class="wrap narrow tool-page"><section class="lead"><h1>Générateur de factures</h1><p>Factures détaillées avec taxe, prêtes à envoyer en PDF.</p></section><form id="invoice-form" class="panel" novalidate><div class="fields"><label class="field">Votre nom / entreprise<input id="seller" type="text" required></label><label class="field">Votre e-mail<input id="sellerEmail" type="email" required></label><label class="field">Nom du client<input id="client" type="text" required></label><label class="field">E-mail du client<input id="clientEmail" type="email"></label><label class="field">Numéro de facture<input id="invNo" type="text" required></label><label class="field">Devise<select id="invCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>EGP</option><option>SAR</option><option>AED</option><option>KWD</option><option>QAR</option><option>MAD</option><option>TND</option><option>DZD</option><option>CAD</option><option>AUD</option><option>CHF</option><option>TRY</option><option>INR</option><option>NGN</option><option>ZAR</option></select></label><label class="field">Date<input id="invDate" type="date" required></label><label class="field">Date d’échéance<input id="dueDate" type="date" required></label></div>
+    <h2>Lignes</h2><div class="inv-head" aria-hidden="true"><span>Description</span><span>Qté</span><span>Prix unitaire</span><span>Montant</span><span></span></div><div id="invoice-items"></div>
+    <button type="button" class="copy secondary" id="add-invoice-item">+ Ajouter une ligne</button>
+    <div class="fields"><label class="field">Taux de taxe (%)<input id="invTax" type="number" min="0" max="100" step="any" value="0"></label></div>
+    <label class="field">Notes / conditions<textarea id="invNotes" rows="3"></textarea></label>
+    <div class="tool-total"><div><span>Sous-total</span><b id="inv-sub" class="num">0</b></div><div><span>Taxe</span><b id="inv-taxv" class="num">0</b></div><div class="grand"><span>Total à payer</span><b id="invoice-total" class="num">0</b></div></div>
+    <button class="copy" type="submit">Télécharger PDF</button></form></main><script type="application/json" id="page-config">{"lang":"fr","locale":"fr-FR","doc":{"invoice":{"title":"Facture","from":"De","billTo":"Facturé à","no":"N° de facture","date":"Date","due":"Échéance","desc":"Description","qty":"Qté","rate":"Prix unitaire","amount":"Montant","subtotal":"Sous-total","tax":"Taxe","total":"Total à payer","notes":"Notes"},"proposal":{"title":"Proposition de projet","by":"Préparé par","for":"Préparé pour","date":"Date","scope":"Périmètre du projet","deliverables":"Livrables","timeline":"Délai","price":"Investissement","terms":"Conditions"},"invoiceFile":"Facture","proposalFile":"Proposition","quoteFile":"Devis"},"extra":{"tax":"Taux de taxe (%)","remove":"Supprimer","itemsTitle":"Lignes"},"files":{"invoice":"Facture","proposal":"Proposition"},"tracker":{"empty":"Aucune opération.","saved":"Enregistré sur cet appareil."}}</script>
 <div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
   <span class="ad-label">ADVERTISEMENT</span>
   <div class="ad-content">
@@ -151,5 +160,8 @@
   
   <p class="copy">© 2026 Worthly</p>
 </div></footer>
+<script src="/assets/firebase-config.js"></script>
+<script type="module" src="/assets/account.js?v=24be0593"></script>
+<script src="/assets/tools.js?v=86ebd0b7" defer></script>
 </body>
 </html>

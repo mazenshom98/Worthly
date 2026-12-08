@@ -126,4 +126,17 @@ It supports email/password with mandatory email verification, password reset, pa
 Firebase's free Spark plan currently includes up to 1,000 address-verification emails per day and does not require a payment method. Phone/SMS verification is pay-as-you-go and is deliberately excluded. Quotas can change; check Firebase's official limits before launch.
 
 **Important:** Firebase Authentication securely verifies identity, but this static-site release does not yet provide a private server-side user database or cross-device cloud storage for tracker records. Do not treat client-side UI state as authorization for paid Worthly Pro features; those require a trusted server-side entitlement check.
-\n\n## Added CV builder and admin user directory\n- CV/cover-letter tool: `/tools/cv/`\n- Admin user directory: `/admin/users.html` (requires Firebase sign-in with verified `pmworthly@gmail.com`).\n- Deploy `firestore.rules` to Firebase Firestore Rules. User profile records are written to `users/{uid}` and contain non-sensitive profile metadata only.\n- Configure `src/firebase-config.js` with your Firebase Web App config before deployment.\n
+
+## v2: accounts, limits, PDF, CV and cover letter
+
+**PDF export.** `src/doc.js` opens a print-ready tab and the browser's "Save as PDF" dialog (works on desktop and mobile, supports Arabic/RTL, no libraries). Allow pop-ups if the browser asks. Tool scripts: `src/tools.js` (invoice, proposal, tracker), `src/career.js` (CV + cover letter), quote export is in `src/app.js`.
+
+**Accounts.** `src/account.js` runs on every page: shows the user's first name in the header and enforces the daily limit. `/{lang}/account/` (`src/profile.js`) shows profile editing, today's usage, totals per document type and recent activity.
+
+**Limits.** Signed-in: 10 PDF exports/day (counted in Firestore `users/{uid}/usage/{yyyymmdd}`, UTC day). Visitors: 3/day (browser only). Change `DAILY_LIMIT` / `GUEST_LIMIT` in `ui-text.mjs` and the `10` in `firestore.rules`.
+**You must publish the new `firestore.rules`** (Firebase Console > Firestore > Rules). Until then signed-in users fall back to a local counter.
+The limit is enforced by Firestore rules for the counter, but PDFs are generated in the browser, so a technical user can bypass it. Real paid gating needs a server-side check (see Paddle notes above).
+
+**LinkedIn import.** LinkedIn gives no public API for reading a profile from a URL, so the CV page imports from LinkedIn's own data export (ZIP/CSV) or from pasted profile text. All parsing happens in the browser.
+
+Old `/tools/cv/` redirects to `/{lang}/tools/cv/`. Strings for all new features live in `ui-text.mjs`.

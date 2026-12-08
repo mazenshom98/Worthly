@@ -2,21 +2,68 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function verified() { return request.auth.token.email_verified == true; }
     function isAdmin() {
       return signedIn()
         && request.auth.token.email == 'pmworthly@gmail.com'
         && request.auth.token.email_verified == true;
     }
+    // optional string field: absent, or a string no longer than n characters
+    function optStr(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+
+    // UTC calendar day as a number (20261207). The client uses the same key; the rules use the server clock.
+    function today() {
+      return string(request.time.year() * 10000 + request.time.month() * 100 + request.time.day());
+    }
+
+    function validProfile(uid, d) {
+      return d.keys().hasOnly([
+        'uid','email','displayName','photoURL','provider','emailVerified','createdAt','lastLoginAt',
+        'jobTitle','phone','country','website','linkedin','bio'
+      ])
+      && d.uid == uid
+      && optStr(d, 'displayName', 80) && optStr(d, 'jobTitle', 80) && optStr(d, 'phone', 40)
+      && optStr(d, 'country', 80) && optStr(d, 'website', 200) && optStr(d, 'linkedin', 200)
+      && optStr(d, 'bio', 800) && optStr(d, 'email', 200) && optStr(d, 'photoURL', 500) && optStr(d, 'provider', 200);
+    }
+
     match /users/{uid} {
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly([
-          'uid','email','displayName','photoURL','provider',
-          'emailVerified','createdAt','lastLoginAt'
-        ])
-        && request.resource.data.uid == uid;
-      allow read: if isAdmin();
+      allow create: if isOwner(uid) && validProfile(uid, request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid) && validProfile(uid, request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow read: if isOwner(uid) || isAdmin();
       allow delete: if isAdmin();
+
+      // One document per UTC day. The counter can only move up by one and never past 10.
+      // To change the free limit, change 10 below AND DAILY_LIMIT in ui-text.mjs.
+      match /usage/{day} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && verified() && day == today()
+          && request.resource.data.keys().hasOnly(['count','day'])
+          && request.resource.data.count == 1
+          && request.resource.data.day == int(day);
+        allow update: if isOwner(uid) && verified() && day == today()
+          && request.resource.data.keys().hasOnly(['count','day'])
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.count <= 10
+          && request.resource.data.day == resource.data.day;
+        allow delete: if false;
+      }
+
+      // Log of what the user created (shown on the profile page).
+      match /activity/{id} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && verified()
+          && request.resource.data.keys().hasOnly(['type','title','lang','createdAt'])
+          && request.resource.data.type in ['invoice','proposal','quote','cv','letter']
+          && request.resource.data.title is string && request.resource.data.title.size() <= 120
+          && request.resource.data.lang in ['en','ar','fr']
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
     }
   }
 }

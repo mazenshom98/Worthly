@@ -1,9 +1,6 @@
-// Public Firebase Web App configuration. Replace these placeholders with the config
-// from Firebase Console > Project settings > Your apps > Web app.
-// This file is public by design. Never put Firebase Admin/private keys here.
 window.WORTHLY_FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyCGXEQiew6YZ04Oz4gZnoiZ9pvrkDB85jA",
+  authDomain: "worthly-e7107.firebaseapp.com",
+  projectId: "worthly-e7107",
+  appId: "1:944290858349:web:625eee72154f4bd19f0664"
 };

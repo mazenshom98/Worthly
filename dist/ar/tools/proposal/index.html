@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إنشاء عرض سعر – Worthly</title>
-<meta name="description" content="إنشاء عرض سعر">
+<meta name="description" content="حوّل ملخص المشروع إلى عرض احترافي ومنظّم.">
+<meta name="google-site-verification" content="AjT9sYRaVA7AEL3YKubQk0RfZQ1KYpFDoXAIKyktQPI">
 <link rel="canonical" href="https://worthly.pages.dev/ar/tools/proposal/">
 <link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/tools/proposal/">
 <link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/tools/proposal/">
@@ -12,14 +13,16 @@
 <link rel="alternate" hreflang="x-default" href="https://worthly.pages.dev/en/tools/proposal/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="إنشاء عرض سعر – Worthly">
-<meta property="og:description" content="إنشاء عرض سعر">
+<meta property="og:description" content="حوّل ملخص المشروع إلى عرض احترافي ومنظّم.">
 <meta property="og:url" content="https://worthly.pages.dev/ar/tools/proposal/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+<link rel="stylesheet" href="/assets/style.css?v=0cd6308e">
 
+<script>window.WORTHLY={"lang":"ar","locale":"ar-u-nu-latn","dir":"rtl","base":"/ar/","limit":10,"guestLimit":3,"i18n":{"common":{"watermark":"تم الإنشاء بواسطة Worthly","preparing":"جاري تجهيز ملف PDF…","docReady":"المستند جاهز. اختر «حفظ بصيغة PDF» من نافذة الطباعة.","docPrint":"حفظ PDF / طباعة","popupBlocked":"المتصفح منع نافذة الـPDF. اسمح بالنوافذ المنبثقة لهذا الموقع وجرّب تاني.","verifyFail":"تعذّر التحقق من الحد اليومي. تأكد من الاتصال وحاول مرة أخرى.","limitTitle":"وصلت للحد اليومي","limitGuest":"استخدمت {used} عمليات تصدير مجانية اليوم. أنشئ حسابًا مجانيًا لتحصل على {limit} عمليات يوميًا.","limitUser":"استخدمت كل عمليات التصدير المجانية اليوم ({limit}). العداد يبدأ من جديد 00:00 بتوقيت UTC، أو رقّ إلى Pro للمزيد.","createAccount":"إنشاء حساب مجاني","upgrade":"الترقية إلى Pro","close":"إغلاق","leftToast":"تم تجهيز الـPDF. المتبقي لك اليوم: {left}.","leftToastGuest":"تم تجهيز الـPDF. المتبقي لك اليوم: {left}. سجّل مجانًا لتحصل على {limit} يوميًا."},"nav":{"tools":"الأدوات","login":"دخول / حساب جديد","profile":"ملفي الشخصي","signout":"تسجيل الخروج"}}};</script>
+<script src="/assets/doc.js?v=389cadda" defer></script>
 </head>
 <body class="">
 <header class="site"><div class="wrap head">
@@ -27,8 +30,8 @@
   <nav aria-label="Main">
     <a href="/ar/">الحاسبة</a>
     <a href="/ar/blog/">أدلة</a>
-    <a href="/ar/tools/">الأدوات</a>
-    <a href="/ar/auth/">دخول / حساب جديد</a>
+    <div class="nav-drop"><a href="/ar/tools/" aria-current="page">الأدوات <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="drop"><a href="/ar/tools/invoice/">إنشاء فاتورة</a><a href="/ar/tools/proposal/">إنشاء عرض سعر</a><a href="/ar/tools/tracker/">متابعة الدخل والمصروفات</a><a href="/ar/tools/cv/">منشئ السيرة الذاتية</a><a href="/ar/tools/cover-letter/">منشئ خطاب التقديم</a></div></div>
+    <a class="nav-auth" href="/ar/auth/">دخول / حساب جديد</a>
   </nav>
   <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/tools/proposal/">English</a><a lang="ar" hreflang="ar" href="/ar/tools/proposal/" aria-current="true">العربية</a><a lang="fr" hreflang="fr" href="/fr/tools/proposal/">Français</a></div>
 </div></header>
@@ -88,7 +91,7 @@
   font-weight: bold;
 }
 </style></div></div>
-<main class="wrap narrow tool-page"><section class="lead"><h1>إنشاء عرض سعر</h1></section><form id="proposal-form" class="panel"><div class="fields"><label class="field">اسمك / اسم النشاط<input id="propName" type="text" required></label><label class="field">بريدك الإلكتروني<input id="propEmail" type="email" required></label><label class="field">اسم العميل<input id="propClient" type="text" required></label><label class="field">اسم المشروع<input id="propTitle" type="text" required></label><label class="field">السعر المقترح<input id="propPrice" type="number" required></label><label class="field">المدة الزمنية<input id="propTimeline" type="text" required></label></div><label class="field">وصف المشروع<textarea id="propScope" rows="4"></textarea></label><label class="field">التسليمات<textarea id="propDeliverables" rows="3"></textarea></label><label class="field">الشروط<textarea id="propTerms" rows="3"></textarea></label><button class="copy" type="submit">تحميل PDF</button></form></main>
+<main class="wrap narrow tool-page"><section class="lead"><h1>إنشاء عرض سعر</h1><p>حوّل ملخص المشروع إلى عرض احترافي ومنظّم.</p></section><form id="proposal-form" class="panel" novalidate><div class="fields"><label class="field">اسمك / اسم النشاط<input id="propName" type="text" required></label><label class="field">بريدك الإلكتروني<input id="propEmail" type="email" required></label><label class="field">اسم العميل<input id="propClient" type="text" required></label><label class="field">اسم المشروع<input id="propTitle" type="text" required></label><label class="field">السعر المقترح<input id="propPrice" type="number" required></label><label class="field">العملة<select id="propCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>EGP</option><option>SAR</option><option>AED</option><option>KWD</option><option>QAR</option><option>MAD</option><option>TND</option><option>DZD</option><option>CAD</option><option>AUD</option><option>CHF</option><option>TRY</option><option>INR</option><option>NGN</option><option>ZAR</option></select></label><label class="field">المدة الزمنية<input id="propTimeline" type="text"></label></div><label class="field">وصف المشروع<textarea id="propScope" rows="4"></textarea></label><label class="field">التسليمات<textarea id="propDeliverables" rows="3"></textarea></label><label class="field">الشروط<textarea id="propTerms" rows="3"></textarea></label><button class="copy" type="submit">تحميل PDF</button></form></main><script type="application/json" id="page-config">{"lang":"ar","locale":"ar-u-nu-latn","doc":{"invoice":{"title":"فاتورة","from":"من","billTo":"إلى","no":"رقم الفاتورة","date":"التاريخ","due":"تاريخ الاستحقاق","desc":"الوصف","qty":"الكمية","rate":"سعر الوحدة","amount":"المبلغ","subtotal":"المجموع الفرعي","tax":"الضريبة","total":"المبلغ المستحق","notes":"ملاحظات"},"proposal":{"title":"عرض سعر لمشروع","by":"إعداد","for":"مقدّم إلى","date":"التاريخ","scope":"نطاق المشروع","deliverables":"المخرجات","timeline":"المدة الزمنية","price":"التكلفة","terms":"الشروط"},"invoiceFile":"فاتورة","proposalFile":"عرض سعر","quoteFile":"تسعير"},"extra":{"tax":"نسبة الضريبة (%)","remove":"حذف","itemsTitle":"البنود"},"files":{"invoice":"فاتورة","proposal":"عرض سعر"},"tracker":{"empty":"لا توجد عمليات حتى الآن.","saved":"تم الحفظ على هذا الجهاز."}}</script>
 <div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
   <span class="ad-label">ADVERTISEMENT</span>
   <div class="ad-content">
@@ -151,5 +154,8 @@
   
   <p class="copy">© 2026 Worthly</p>
 </div></footer>
+<script src="/assets/firebase-config.js"></script>
+<script type="module" src="/assets/account.js?v=24be0593"></script>
+<script src="/assets/tools.js?v=86ebd0b7" defer></script>
 </body>
 </html>

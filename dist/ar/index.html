@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worthly – حاسبة أسعار الفريلانسر</title>
 <meta name="description" content="احسب سعر الساعة واليوم والمشروع الذي تحتاجه لتحقيق دخلك المستهدف بعد الضرائب والمصاريف والإجازات والوقت غير المدفوع.">
+<meta name="google-site-verification" content="AjT9sYRaVA7AEL3YKubQk0RfZQ1KYpFDoXAIKyktQPI">
 <link rel="canonical" href="https://worthly.pages.dev/ar/">
 <link rel="alternate" hreflang="en" href="https://worthly.pages.dev/en/">
 <link rel="alternate" hreflang="ar" href="https://worthly.pages.dev/ar/">
@@ -18,8 +19,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=2196232e">
+<link rel="stylesheet" href="/assets/style.css?v=0cd6308e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Worthly","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script>window.WORTHLY={"lang":"ar","locale":"ar-u-nu-latn","dir":"rtl","base":"/ar/","limit":10,"guestLimit":3,"i18n":{"common":{"watermark":"تم الإنشاء بواسطة Worthly","preparing":"جاري تجهيز ملف PDF…","docReady":"المستند جاهز. اختر «حفظ بصيغة PDF» من نافذة الطباعة.","docPrint":"حفظ PDF / طباعة","popupBlocked":"المتصفح منع نافذة الـPDF. اسمح بالنوافذ المنبثقة لهذا الموقع وجرّب تاني.","verifyFail":"تعذّر التحقق من الحد اليومي. تأكد من الاتصال وحاول مرة أخرى.","limitTitle":"وصلت للحد اليومي","limitGuest":"استخدمت {used} عمليات تصدير مجانية اليوم. أنشئ حسابًا مجانيًا لتحصل على {limit} عمليات يوميًا.","limitUser":"استخدمت كل عمليات التصدير المجانية اليوم ({limit}). العداد يبدأ من جديد 00:00 بتوقيت UTC، أو رقّ إلى Pro للمزيد.","createAccount":"إنشاء حساب مجاني","upgrade":"الترقية إلى Pro","close":"إغلاق","leftToast":"تم تجهيز الـPDF. المتبقي لك اليوم: {left}.","leftToastGuest":"تم تجهيز الـPDF. المتبقي لك اليوم: {left}. سجّل مجانًا لتحصل على {limit} يوميًا."},"nav":{"tools":"الأدوات","login":"دخول / حساب جديد","profile":"ملفي الشخصي","signout":"تسجيل الخروج"}}};</script>
+<script src="/assets/doc.js?v=389cadda" defer></script>
 </head>
 <body class="is-calc">
 <header class="site"><div class="wrap head">
@@ -27,8 +30,8 @@
   <nav aria-label="Main">
     <a href="/ar/" aria-current="page">الحاسبة</a>
     <a href="/ar/blog/">أدلة</a>
-    <a href="/ar/tools/">الأدوات</a>
-    <a href="/ar/auth/">دخول / حساب جديد</a>
+    <div class="nav-drop"><a href="/ar/tools/">الأدوات <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="drop"><a href="/ar/tools/invoice/">إنشاء فاتورة</a><a href="/ar/tools/proposal/">إنشاء عرض سعر</a><a href="/ar/tools/tracker/">متابعة الدخل والمصروفات</a><a href="/ar/tools/cv/">منشئ السيرة الذاتية</a><a href="/ar/tools/cover-letter/">منشئ خطاب التقديم</a></div></div>
+    <a class="nav-auth" href="/ar/auth/">دخول / حساب جديد</a>
   </nav>
   <div class="langs" aria-label="Language"><a lang="en" hreflang="en" href="/en/">English</a><a lang="ar" hreflang="ar" href="/ar/" aria-current="true">العربية</a><a lang="fr" hreflang="fr" href="/fr/">Français</a></div>
 </div></header>
@@ -149,10 +152,11 @@
     </div>
       </div>
       <div class="quote"><div class="q-val num" id="qv">—</div><div class="q-sub" id="qs"></div>
-        <button class="copy" id="copy" type="button">انسخ ملخص العرض</button></div>
+        <div class="q-actions"><button class="copy" id="copy" type="button">انسخ ملخص العرض</button><button class="copy secondary" id="export-pdf" type="button">تصدير PDF</button></div></div>
     </section>
   </aside>
 </div>
+<section class="showcase" aria-labelledby="sc-h"><div class="sc-head"><div><h2 id="sc-h">أدوات مجانية للمستقلين</h2><p>أنشئ ملفات PDF احترافية في دقائق. بحساب مجاني: 10 عمليات تصدير يوميًا.</p></div><a class="link-more" href="/ar/tools/">كل الأدوات ←</a></div><div class="tool-cards"><a class="panel tool-card" href="/ar/tools/invoice/"><span class="ti"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></span><h3>إنشاء فاتورة</h3><p>فواتير مفصّلة بالضريبة وجاهزة للإرسال بصيغة PDF.</p><span class="go">افتح الأداة ←</span></a><a class="panel tool-card" href="/ar/tools/proposal/"><span class="ti"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9l2 2 4-4"/><path d="M9 15h6"/></svg></span><h3>إنشاء عرض سعر</h3><p>حوّل ملخص المشروع إلى عرض احترافي ومنظّم.</p><span class="go">افتح الأداة ←</span></a><a class="panel tool-card" href="/ar/tools/tracker/"><span class="ti"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>متابعة الدخل والمصروفات</h3><p>تابع الداخل والخارج كل شهر.</p><span class="go">افتح الأداة ←</span></a><a class="panel tool-card" href="/ar/tools/cv/"><span class="ti"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17c.8-2.2 2.5-3.2 4.5-3.2s3.7 1 4.5 3.2"/></svg></span><h3>منشئ السيرة الذاتية</h3><p>اعمل CV أنيق، أو استورده من لينكدإن.</p><span class="go">افتح الأداة ←</span></a><a class="panel tool-card" href="/ar/tools/cover-letter/"><span class="ti"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><h3>منشئ خطاب التقديم</h3><p>اكتب خطاب تقديم مخصص بثلاث نبرات.</p><span class="go">افتح الأداة ←</span></a></div></section>
 <div class="ad"><div class="ad-space">
   <span class="ad-label">ADVERTISEMENT</span>
   <div class="ad-content">
@@ -214,8 +218,8 @@
 </main>
 <div class="bar" id="bar"><div><span>الحد الأدنى لسعر الساعة</span><div class="b-val num" id="hour2">—</div></div>
   <div class="bar-day"><span>سعر اليوم</span><div class="num" id="day2">—</div></div></div>
-<script type="application/json" id="worthly-config">{"lang":"ar","locale":"ar-u-nu-latn","currencies":["USD","EUR","GBP","EGP","SAR","AED","KWD","QAR","MAD","TND","DZD","CAD","AUD","CHF","TRY","INR","NGN","ZAR"],"defaultCurrency":"EGP","strings":{"perMonth":"/ شهر","formula":"{hours} ساعة × {rate} + {risk}% مخاطرة","summary":"عرض سعر\nالوقت المتوقع: {hours} ساعة\nالسعر: {price}","copy":"انسخ ملخص العرض","copied":"تم النسخ","copyFailed":"ظلّل النص وانسخه يدويًا","splitLabel":"توزيع الإيراد","segments":{"expenses":"مصاريف العمل","tax":"الضرائب","net":"صافي دخلك","buffer":"هامش الأمان"}}}</script>
-<script src="/assets/app.js?v=eef2d979" defer></script>
+<script type="application/json" id="worthly-config">{"lang":"ar","locale":"ar-u-nu-latn","currencies":["USD","EUR","GBP","EGP","SAR","AED","KWD","QAR","MAD","TND","DZD","CAD","AUD","CHF","TRY","INR","NGN","ZAR"],"defaultCurrency":"EGP","quote":{"export":"تصدير PDF","title":"عرض سعر المشروع","preparedBy":"إعداد","date":"التاريخ","hours":"الوقت المقدّر","rate":"سعر الساعة","subtotal":"المجموع الفرعي","risk":"هامش المخاطرة","total":"الإجمالي","hoursUnit":"ساعة","note":"تقدير مبني على الساعات وهامش المخاطرة أعلاه."},"files":{"quote":"تسعير"},"strings":{"perMonth":"/ شهر","formula":"{hours} ساعة × {rate} + {risk}% مخاطرة","summary":"عرض سعر\nالوقت المتوقع: {hours} ساعة\nالسعر: {price}","copy":"انسخ ملخص العرض","copied":"تم النسخ","copyFailed":"ظلّل النص وانسخه يدويًا","splitLabel":"توزيع الإيراد","segments":{"expenses":"مصاريف العمل","tax":"الضرائب","net":"صافي دخلك","buffer":"هامش الأمان"}}}</script>
+<script src="/assets/app.js?v=612575a7" defer></script>
 <div class="wrap global-ad bottom-ad"><div class="ad"><div class="ad-space">
   <span class="ad-label">ADVERTISEMENT</span>
   <div class="ad-content">
@@ -278,5 +282,8 @@
   
   <p class="copy">© 2026 Worthly</p>
 </div></footer>
+<script src="/assets/firebase-config.js"></script>
+<script type="module" src="/assets/account.js?v=24be0593"></script>
+
 </body>
 </html>

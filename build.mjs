@@ -4,6 +4,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { LANGS, CURRENCIES } from './langs.mjs';
+import { UI, DAILY_LIMIT, GUEST_LIMIT } from './ui-text.mjs';
+import { buildToolPages, showcase, TOOL_ORDER, toolHref } from './build-tools.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -88,6 +90,8 @@ if (existsSync(join(ROOT, 'admin'))) cpSync(join(ROOT, 'admin'), join(DIST, 'adm
 
 const CSS = `/assets/style.css?v=${hash('src/style.css')}`;
 const JS = `/assets/app.js?v=${hash('src/app.js')}`;
+const DOCJS = `/assets/doc.js?v=${hash('src/doc.js')}`;
+const ACCOUNTJS = `/assets/account.js?v=${hash('src/account.js')}`;
 const urls = [];
 const has = (kind, code, slug) => data[code][kind].some((x) => x.slug === slug);
 
@@ -118,7 +122,7 @@ function headExtras() {
   return h;
 }
 
-function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = '' }) {
+function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = '', scripts = '' }) {
   const { t, pages } = data[L.code];
   const canonical = base ? `${base}/${L.code}/${sub}` : '';
   const alternateLinks = Object.keys(alts).map((c) => `<link rel="alternate" hreflang="${c}" href="${base}${alts[c]}">`).join('\n');
@@ -157,6 +161,8 @@ ${canonical ? `<meta property="og:url" content="${canonical}">` : ''}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="${CSS}">
 ${jsonld ? `<script type="application/ld+json">${jsonForHtml(jsonld)}</script>` : ''}
+<script>window.WORTHLY=${jsonForHtml({ lang: L.code, locale: L.locale, dir: L.dir, base: `/${L.code}/`, limit: DAILY_LIMIT, guestLimit: GUEST_LIMIT, i18n: { common: UI[L.code].common, nav: UI[L.code].nav } })};</script>
+<script src="${DOCJS}" defer></script>
 ${headExtras()}</head>
 <body class="${bodyClass}">
 <header class="site"><div class="wrap head">
@@ -164,8 +170,8 @@ ${headExtras()}</head>
   <nav aria-label="Main">
     <a href="/${L.code}/"${isCalc ? ' aria-current="page"' : ''}>${esc(t.nav.calculator)}</a>
     <a href="/${L.code}/blog/"${isBlog ? ' aria-current="page"' : ''}>${esc(t.nav.blog)}</a>
-    <a href="/${L.code}/tools/">${L.code === 'ar' ? 'الأدوات' : L.code === 'fr' ? 'Outils' : 'Tools'}</a>
-    <a href="/${L.code}/auth/">${L.code === 'ar' ? 'دخول / حساب جديد' : L.code === 'fr' ? 'Connexion' : 'Log in / Sign up'}</a>
+    <div class="nav-drop"><a href="/${L.code}/tools/"${sub.startsWith('tools') ? ' aria-current="page"' : ''}>${esc(UI[L.code].nav.tools)} <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="drop">${TOOL_ORDER.map((k) => `<a href="${toolHref(L.code, k)}">${esc(UI[L.code].tools.items[k].t)}</a>`).join('')}</div></div>
+    <a class="nav-auth" href="/${L.code}/auth/"${sub.startsWith('auth') ? ' aria-current="page"' : ''}>${esc(UI[L.code].nav.login)}</a>
   </nav>
   <div class="langs" aria-label="Language">${switcher}</div>
 </div></header>
@@ -178,6 +184,9 @@ ${main}
   ${socialLinks}
   <p class="copy">© ${new Date().getFullYear()} Worthly</p>
 </div></footer>
+<script src="/assets/firebase-config.js"></script>
+<script type="module" src="${ACCOUNTJS}"></script>
+${scripts}
 </body>
 </html>
 `;
@@ -208,6 +217,7 @@ function calcMain(L) {
     <p class="disclosure">${esc(t.affiliates.disclosure)}</p></section>` : '';
   const cfg = {
     lang: L.code, locale: L.locale, currencies: CURRENCIES, defaultCurrency: t.currency.default,
+    quote: UI[L.code].quote, files: { quote: UI[L.code].doc.quoteFile },
     strings: {
       perMonth: t.result.per_month, formula: t.project.formula, summary: t.project.summary,
       copy: t.project.copy, copied: t.project.copied, copyFailed: t.project.copy_failed,
@@ -256,10 +266,11 @@ function calcMain(L) {
         ${rangeField('risk', t.project.risk, '', 0, 50, 5, 20)}
       </div>
       <div class="quote"><div class="q-val num" id="qv">—</div><div class="q-sub" id="qs"></div>
-        <button class="copy" id="copy" type="button">${esc(t.project.copy)}</button></div>
+        <div class="q-actions"><button class="copy" id="copy" type="button">${esc(t.project.copy)}</button><button class="copy secondary" id="export-pdf" type="button">${esc(UI[L.code].quote.export)}</button></div></div>
     </section>
   </aside>
 </div>
+${showcase(L)}
 ${adSlot()}
 ${aff}
 <p class="note">${esc(t.note)}</p>
@@ -283,31 +294,8 @@ for (const L of LANGS) {
     bodyClass: 'is-calc',
   }));
 
-  // Worthly tools hub and three free tools (localized routes)
-  const toolText = {
-    en: { hub:'Freelancer tools', intro:'Simple tools to run your freelance business.', invoice:'Invoice Generator', proposal:'Proposal Generator', tracker:'Income & Expense Tracker', open:'Open tool', name:'Your name / business', email:'Your email', client:'Client name', clientEmail:'Client email', number:'Invoice number', date:'Date', due:'Due date', currency:'Currency', description:'Description', qty:'Qty', rate:'Unit price', add:'Add item', total:'Total', notes:'Notes / terms', generate:'Generate PDF', save:'Save entry', income:'Income', expense:'Expense', amount:'Amount', category:'Category', month:'Month summary', balance:'Net balance', dateLabel:'Date', type:'Type', title:'Project title', scope:'Project scope', deliverables:'Deliverables', timeline:'Timeline', price:'Proposed price', terms:'Terms', print:'Download PDF', watermark:'Generated by Worthly', free:'Free plan', pro:'Worthly Pro', plan:'Monthly subscription', upgrade:'Upgrade to Pro', proInfo:'Pro removes the Worthly footer from exported files.', delete:'Delete', empty:'No entries yet.', saved:'Saved on this device.' },
-    ar: { hub:'أدوات المستقلين', intro:'أدوات بسيطة لإدارة عملك الحر.', invoice:'إنشاء فاتورة', proposal:'إنشاء عرض سعر', tracker:'متابعة الدخل والمصروفات', open:'افتح الأداة', name:'اسمك / اسم النشاط', email:'بريدك الإلكتروني', client:'اسم العميل', clientEmail:'بريد العميل', number:'رقم الفاتورة', date:'التاريخ', due:'تاريخ الاستحقاق', currency:'العملة', description:'الوصف', qty:'الكمية', rate:'سعر الوحدة', add:'إضافة بند', total:'الإجمالي', notes:'ملاحظات / شروط', generate:'تحميل PDF', save:'حفظ العملية', income:'دخل', expense:'مصروف', amount:'المبلغ', category:'التصنيف', month:'ملخص الشهر', balance:'صافي الرصيد', dateLabel:'التاريخ', type:'النوع', title:'اسم المشروع', scope:'وصف المشروع', deliverables:'التسليمات', timeline:'المدة الزمنية', price:'السعر المقترح', terms:'الشروط', print:'تحميل PDF', watermark:'تم الإنشاء بواسطة Worthly', free:'الخطة المجانية', pro:'Worthly Pro', plan:'اشتراك شهري', upgrade:'الترقية إلى Pro', proInfo:'خطة Pro تزيل علامة Worthly من الملفات المُصدّرة.', delete:'حذف', empty:'لا توجد عمليات حتى الآن.', saved:'تم الحفظ على هذا الجهاز.' },
-    fr: { hub:'Outils freelance', intro:'Des outils simples pour gérer votre activité freelance.', invoice:'Générateur de factures', proposal:'Générateur de propositions', tracker:'Suivi des revenus et dépenses', open:'Ouvrir', name:'Votre nom / entreprise', email:'Votre e-mail', client:'Nom du client', clientEmail:'E-mail du client', number:'Numéro de facture', date:'Date', due:'Date d’échéance', currency:'Devise', description:'Description', qty:'Qté', rate:'Prix unitaire', add:'Ajouter une ligne', total:'Total', notes:'Notes / conditions', generate:'Télécharger PDF', save:'Enregistrer', income:'Revenu', expense:'Dépense', amount:'Montant', category:'Catégorie', month:'Résumé du mois', balance:'Solde net', dateLabel:'Date', type:'Type', title:'Titre du projet', scope:'Description du projet', deliverables:'Livrables', timeline:'Délai', price:'Prix proposé', terms:'Conditions', print:'Télécharger PDF', watermark:'Généré par Worthly', free:'Offre gratuite', pro:'Worthly Pro', plan:'Abonnement mensuel', upgrade:'Passer à Pro', proInfo:'Pro retire la mention Worthly des fichiers exportés.', delete:'Supprimer', empty:'Aucune opération.', saved:'Enregistré sur cet appareil.' }
-  }[L.code];
-  const toolLinks = [ ['invoice', toolText.invoice], ['proposal', toolText.proposal], ['tracker', toolText.tracker] ];
-  const hubMain = `<main class="wrap narrow"><section class="lead"><h1>${toolText.hub}</h1><p>${toolText.intro}</p></section><div class="tool-cards">${toolLinks.map(([slug,label])=>`<a class="panel tool-card" href="/${L.code}/tools/${slug}/"><h2>${label}</h2><span>${toolText.open} →</span></a>`).join('')}</div><section class="panel plan-panel"><h2>${toolText.pro}</h2><p>${toolText.proInfo}</p><p><strong>${toolText.plan}</strong></p><a class="copy" href="/${L.code}/pro/">${toolText.upgrade}</a></section></main>`;
-  emit(L, 'tools/', layout({ L, title:`${toolText.hub} – Worthly`, description:toolText.intro, sub:'tools/', alts:Object.fromEntries(LANGS.map(x=>[x.code,`/${x.code}/tools/`])), main:hubMain }));
-  const field=(id,label,type='text')=>`<label class="field">${label}<input id="${id}" type="${type}" required></label>`;
-  const invoiceMain=`<main class="wrap narrow tool-page"><section class="lead"><h1>${toolText.invoice}</h1><p>${toolText.free} · ${toolText.proInfo}</p></section><form id="invoice-form" class="panel"><div class="fields">${field('seller',toolText.name)}${field('sellerEmail',toolText.email,'email')}${field('client',toolText.client)}${field('clientEmail',toolText.clientEmail,'email')}${field('invNo',toolText.number)}${field('invDate',toolText.date,'date')}${field('dueDate',toolText.due,'date')}<label class="field">${toolText.currency}<select id="invCurrency">${CURRENCIES.map(c=>`<option>${c}</option>`).join('')}</select></label></div><h2>${toolText.description}</h2><div id="invoice-items"><div class="fields invoice-line"><input aria-label="${toolText.description}" placeholder="${toolText.description}" class="item-desc"><input aria-label="${toolText.qty}" type="number" min="1" value="1" class="item-qty"><input aria-label="${toolText.rate}" type="number" min="0" step="0.01" value="0" class="item-rate"></div></div><button type="button" class="copy secondary" id="add-invoice-item">${toolText.add}</button><label class="field">${toolText.notes}<textarea id="invNotes" rows="3"></textarea></label><div class="tool-total"><strong>${toolText.total}: <span id="invoice-total">0.00</span></strong></div><button class="copy" type="submit">${toolText.generate}</button></form></main>`;
-  emit(L,'tools/invoice/',layout({L,title:`${toolText.invoice} – Worthly`,description:toolText.invoice,sub:'tools/invoice/',alts:Object.fromEntries(LANGS.map(x=>[x.code,`/${x.code}/tools/invoice/`])),main:invoiceMain}));
-  const proposalMain=`<main class="wrap narrow tool-page"><section class="lead"><h1>${toolText.proposal}</h1></section><form id="proposal-form" class="panel"><div class="fields">${field('propName',toolText.name)}${field('propEmail',toolText.email,'email')}${field('propClient',toolText.client)}${field('propTitle',toolText.title)}${field('propPrice',toolText.price,'number')}${field('propTimeline',toolText.timeline)}</div><label class="field">${toolText.scope}<textarea id="propScope" rows="4"></textarea></label><label class="field">${toolText.deliverables}<textarea id="propDeliverables" rows="3"></textarea></label><label class="field">${toolText.terms}<textarea id="propTerms" rows="3"></textarea></label><button class="copy" type="submit">${toolText.print}</button></form></main>`;
-  emit(L,'tools/proposal/',layout({L,title:`${toolText.proposal} – Worthly`,description:toolText.proposal,sub:'tools/proposal/',alts:Object.fromEntries(LANGS.map(x=>[x.code,`/${x.code}/tools/proposal/`])),main:proposalMain}));
-  const trackerMain=`<main class="wrap narrow tool-page"><section class="lead"><h1>${toolText.tracker}</h1><p>${toolText.saved}</p></section><form id="tracker-form" class="panel"><div class="fields"><label class="field">${toolText.type}<select id="entryType"><option value="income">${toolText.income}</option><option value="expense">${toolText.expense}</option></select></label>${field('entryAmount',toolText.amount,'number')}${field('entryCategory',toolText.category)}${field('entryDate',toolText.dateLabel,'date')}</div><button class="copy" type="submit">${toolText.save}</button><p id="tracker-status" class="hint"></p></form><section class="panel"><h2>${toolText.month}</h2><div class="kpis"><div class="kpi"><b id="income-total">0</b><span>${toolText.income}</span></div><div class="kpi"><b id="expense-total">0</b><span>${toolText.expense}</span></div><div class="kpi"><b id="net-total">0</b><span>${toolText.balance}</span></div></div><ul id="tracker-list" class="tracker-list"></ul></section></main>`;
-  emit(L,'tools/tracker/',layout({L,title:`${toolText.tracker} – Worthly`,description:toolText.tracker,sub:'tools/tracker/',alts:Object.fromEntries(LANGS.map(x=>[x.code,`/${x.code}/tools/tracker/`])),main:trackerMain}));
-  const proMain=`<main class="wrap narrow tool-page"><section class="lead"><h1>${toolText.pro}</h1><p>${toolText.proInfo}</p></section><section class="panel"><h2>${toolText.plan}</h2><p>Checkout will be enabled after the Paddle vendor account, monthly price ID, and webhook are configured.</p><p><strong>Monthly subscription</strong></p><button class="copy" type="button" disabled>Checkout setup required</button></section></main>`;
-  const authText = {
-    en: {title:'Your Worthly account',intro:'Create an account or sign in to keep your freelance workspace connected.',signup:'Create account',login:'Log in',name:'Full name',email:'Email address',password:'Password',confirm:'Confirm password',create:'Sign up with email',enter:'Log in with email',forgot:'Forgot password?',verify:'Verify your email',verifyText:'We sent a verification link to your inbox. Verify your address, then return here and press I have verified.',verified:'I have verified my email',resend:'Resend verification email',magic:'Email me a sign-in link',or:'Or continue with',google:'Continue with Google',github:'Continue with GitHub',facebook:'Continue with Facebook',switchLogin:'Already have an account? Log in',switchSignup:'New to Worthly? Create an account',sent:'Check your email for the link.',signed:'You are signed in.',signout:'Sign out',setup:'Authentication is not configured yet. Add your Firebase web app settings to /assets/firebase-config.js.',passwordReset:'Password reset email sent.',back:'Back to sign in'},
-    ar: {title:'حسابك على Worthly',intro:'أنشئ حسابًا أو سجّل الدخول للاحتفاظ بمساحة عملك.',signup:'إنشاء حساب',login:'تسجيل الدخول',name:'الاسم بالكامل',email:'البريد الإلكتروني',password:'كلمة المرور',confirm:'تأكيد كلمة المرور',create:'إنشاء حساب بالبريد',enter:'الدخول بالبريد',forgot:'نسيت كلمة المرور؟',verify:'فعّل بريدك الإلكتروني',verifyText:'أرسلنا رابط التفعيل إلى بريدك. افتح الرسالة وفعّل الحساب، ثم ارجع واضغط تم التفعيل.',verified:'تم تفعيل بريدي',resend:'إعادة إرسال رسالة التفعيل',magic:'أرسل رابط دخول إلى بريدي',or:'أو تابع باستخدام',google:'المتابعة باستخدام Google',github:'المتابعة باستخدام GitHub',facebook:'المتابعة باستخدام Facebook',switchLogin:'لديك حساب بالفعل؟ سجّل الدخول',switchSignup:'جديد على Worthly؟ أنشئ حسابًا',sent:'راجع بريدك الإلكتروني لفتح الرابط.',signed:'تم تسجيل الدخول.',signout:'تسجيل الخروج',setup:'لم يتم إعداد تسجيل الدخول بعد. أضف إعدادات Firebase في /assets/firebase-config.js.',passwordReset:'تم إرسال رسالة إعادة تعيين كلمة المرور.',back:'العودة لتسجيل الدخول'},
-    fr: {title:'Votre compte Worthly',intro:'Créez un compte ou connectez-vous pour retrouver votre espace freelance.',signup:'Créer un compte',login:'Connexion',name:'Nom complet',email:'Adresse e-mail',password:'Mot de passe',confirm:'Confirmer le mot de passe',create:'Créer avec e-mail',enter:'Connexion par e-mail',forgot:'Mot de passe oublié ?',verify:'Vérifiez votre e-mail',verifyText:'Nous avons envoyé un lien de vérification. Ouvrez-le puis revenez ici.',verified:'J’ai vérifié mon e-mail',resend:'Renvoyer l’e-mail',magic:'Recevoir un lien de connexion',or:'Ou continuer avec',google:'Continuer avec Google',github:'Continuer avec GitHub',facebook:'Continuer avec Facebook',switchLogin:'Déjà inscrit ? Connexion',switchSignup:'Nouveau sur Worthly ? Créer un compte',sent:'Consultez votre boîte e-mail.',signed:'Vous êtes connecté.',signout:'Déconnexion',setup:'Firebase Auth n’est pas encore configuré. Ajoutez les paramètres dans /assets/firebase-config.js.',passwordReset:'E-mail de réinitialisation envoyé.',back:'Retour à la connexion'}
-  }[L.code];
-  const authMain = `<main class="wrap narrow tool-page auth-page"><section class="lead"><h1>${authText.title}</h1><p>${authText.intro}</p></section><section class="panel auth-panel"><div id="auth-status" class="auth-status" role="status" aria-live="polite"></div><div id="auth-form-view"><div class="auth-tabs"><button type="button" class="auth-tab active" data-mode="signup">${authText.signup}</button><button type="button" class="auth-tab" data-mode="login">${authText.login}</button></div><form id="auth-email-form"><label class="field" id="auth-name-wrap">${authText.name}<input id="auth-name" autocomplete="name"></label><label class="field">${authText.email}<input id="auth-email" type="email" autocomplete="email" required></label><label class="field" id="auth-password-wrap">${authText.password}<input id="auth-password" type="password" minlength="8" autocomplete="new-password" required></label><label class="field" id="auth-confirm-wrap">${authText.confirm}<input id="auth-confirm" type="password" minlength="8" autocomplete="new-password"></label><button class="copy" id="auth-submit" type="submit">${authText.create}</button><div class="auth-actions"><button type="button" class="auth-link" id="auth-forgot">${authText.forgot}</button><button type="button" class="auth-link" id="auth-magic">${authText.magic}</button></div></form><div class="auth-divider"><span>${authText.or}</span></div><div class="auth-providers"><button type="button" class="auth-provider" data-provider="google">${authText.google}</button><button type="button" class="auth-provider" data-provider="github">${authText.github}</button><button type="button" class="auth-provider" data-provider="facebook">${authText.facebook}</button></div><button type="button" class="auth-switch" id="auth-switch">${authText.switchLogin}</button></div><div id="auth-verify-view" hidden><h2>${authText.verify}</h2><p>${authText.verifyText}</p><button type="button" class="copy" id="auth-reload">${authText.verified}</button><button type="button" class="auth-link" id="auth-resend">${authText.resend}</button></div><div id="auth-user-view" hidden><h2 id="auth-user-email"></h2><p id="auth-user-state"></p><button type="button" class="copy" id="auth-signout">${authText.signout}</button></div></section><p class="auth-footnote">${L.code==='ar'?'التسجيل مجاني. لا نطلب بيانات الدفع لإنشاء الحساب.':L.code==='fr'?'Inscription gratuite. Aucune carte bancaire requise.':'Free signup. No payment details required.'}</p></main><script>window.WORTHLY_AUTH_TEXT=${jsonForHtml(authText)};</script><script src="/assets/firebase-config.js"></script><script type="module" src="/assets/auth.js?v=${hash('src/auth.js')}"></script>`;
-  emit(L,'auth/',layout({L,title:`${authText.title} – Worthly`,description:authText.intro,sub:'auth/',alts:Object.fromEntries(LANGS.map(x=>[x.code,`/${x.code}/auth/`])),main:authMain}));
-  emit(L,'pro/',layout({L,title:`${toolText.pro} – Worthly`,description:toolText.proInfo,sub:'pro/',alts:Object.fromEntries(LANGS.map(x=>[x.code,`/${x.code}/pro/`])),main:proMain}));
+  // tools hub, invoice, proposal, tracker, CV, cover letter, pro, auth and account pages
+  buildToolPages({ L, LANGS, CURRENCIES, layout, emit, hash, jsonForHtml, esc });
   // blog index
   const blogAlts = Object.fromEntries(LANGS.map((l) => [l.code, `/${l.code}/blog/`]));
   const fmtDate = (d) => { try { return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(new Date(d)); } catch { return ''; } };
@@ -365,8 +353,10 @@ write('404.html', `<!doctype html>
 <body style="font-family:system-ui,sans-serif;padding:2rem"><h1>404</h1><p>${LANGS.map((l) => `<a href="/${l.code}/">${esc(l.name)}</a>`).join(' · ')}</p></body></html>
 `);
 
+write('tools/cv/index.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>CV Generator | Worthly</title><script>(function(){var ok=${jsonForHtml(codes)};var l=((navigator.language||'en')+'').slice(0,2).toLowerCase();location.replace('/'+(ok.indexOf(l)>-1?l:'en')+'/tools/cv/');})();</script><noscript><meta http-equiv="refresh" content="0;url=/en/tools/cv/"></noscript></head><body><a href="/en/tools/cv/">CV Generator</a></body></html>\n`);
+
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.filter((u) => !/\/(account|auth)\/$/.test(u)).map((u) => `  <url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 if (settings.adsenseClient) write('ads.txt', `google.com, ${settings.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 
 console.log(`Built ${urls.length} pages in ${LANGS.length} languages -> dist/`);

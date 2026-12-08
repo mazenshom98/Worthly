@@ -1,27 +1,19 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getFirestore, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendEmailVerification, sendPasswordResetEmail, signOut, onAuthStateChanged,
-  reload, updateProfile, GoogleAuthProvider, GithubAuthProvider,
-  FacebookAuthProvider, signInWithPopup, sendSignInLinkToEmail,
-  isSignInWithEmailLink, signInWithEmailLink
-} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+// Sign-in page. Uses the shared Firebase instance (fb.js). After sign-in the user lands on their profile.
+import { getFb, firebaseConfigured } from './fb.js';
 
 const T = window.WORTHLY_AUTH_TEXT || {};
 const $ = (id) => document.getElementById(id);
 const status = $('auth-status');
-const config = window.WORTHLY_FIREBASE_CONFIG || {};
-const configured = config.apiKey && !String(config.apiKey).startsWith('YOUR_') && config.projectId && !String(config.projectId).startsWith('YOUR_');
-const show = (message, kind='info') => { status.textContent = message; status.dataset.kind = kind; };
+const show = (message, kind = 'info') => { status.textContent = message; status.dataset.kind = kind; };
 const authFormView = $('auth-form-view'), verifyView = $('auth-verify-view'), userView = $('auth-user-view');
-let mode = 'signup', auth, db, currentUser = null;
-const ADMIN_EMAIL = 'pmworthly@gmail.com';
-async function syncUserProfile(user) {
-  if (!db || !user) return;
-  const provider = (user.providerData || []).map(p => p.providerId).join(', ') || 'password';
-  await setDoc(doc(db, 'users', user.uid), { uid:user.uid, email:user.email || '', displayName:user.displayName || '', photoURL:user.photoURL || '', provider, emailVerified:!!user.emailVerified, createdAt:serverTimestamp(), lastLoginAt:serverTimestamp() }, { merge:true });
-}
+const lang = document.documentElement.lang || 'en';
+let mode = 'signup', currentUser = null;
+
+// Only same-site paths are accepted as a return address.
+const nextParam = new URLSearchParams(location.search).get('next');
+const nextUrl = nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : `/${lang}/account/`;
+const goNext = () => { location.replace(nextUrl); };
+
 function setMode(next) {
   mode = next;
   document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
@@ -40,70 +32,70 @@ function showVerification(user) {
 function showSignedIn(user) {
   authFormView.hidden = true; verifyView.hidden = true; userView.hidden = false;
   $('auth-user-email').textContent = user.displayName || user.email || 'Worthly account';
-  $('auth-user-state').textContent = user.emailVerified ? T.signed : T.verifyText;
+  $('auth-user-state').textContent = T.signed;
   show(T.signed, 'success');
-  const adminLink = $('auth-admin-link'); if (adminLink) adminLink.hidden = (user.email || '').toLowerCase() !== ADMIN_EMAIL;
+  goNext();
 }
-if (!configured) {
+
+const fb = await getFb();
+if (!fb) {
   show(T.setup, 'error');
 } else {
-  const app = initializeApp(config); auth = getAuth(app); db = getFirestore(app); auth.languageCode = document.documentElement.lang || 'en';
-  onAuthStateChanged(auth, user => {
+  const { auth, A } = fb;
+  onReady(auth, A);
+}
+
+function onReady(auth, A) {
+  A.onAuthStateChanged(auth, user => {
     currentUser = user;
-    if (user) syncUserProfile(user).catch(() => {});
     if (!user) { authFormView.hidden = false; verifyView.hidden = true; userView.hidden = true; return; }
     if (!user.emailVerified) showVerification(user); else showSignedIn(user);
   });
   // Complete passwordless email-link sign-in after the user returns from their inbox.
-  if (isSignInWithEmailLink(auth, location.href)) {
+  if (A.isSignInWithEmailLink(auth, location.href)) {
     let email = localStorage.getItem('worthly:emailForSignIn');
     if (!email) email = window.prompt(T.email);
-    if (email) signInWithEmailLink(auth, email, location.href).then(() => localStorage.removeItem('worthly:emailForSignIn')).catch(e => show(e.message, 'error'));
+    if (email) A.signInWithEmailLink(auth, email, location.href).then(() => localStorage.removeItem('worthly:emailForSignIn')).catch(e => show(e.message, 'error'));
   }
+
+  document.querySelectorAll('.auth-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  $('auth-switch').addEventListener('click', () => setMode(mode === 'signup' ? 'login' : 'signup'));
+  $('auth-email-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('auth-email').value.trim(), password = $('auth-password').value;
+    try {
+      if (mode === 'signup') {
+        if (password !== $('auth-confirm').value) throw new Error('Passwords do not match.');
+        const cred = await A.createUserWithEmailAndPassword(auth, email, password);
+        const name = $('auth-name').value.trim(); if (name) await A.updateProfile(cred.user, { displayName: name });
+        await A.sendEmailVerification(cred.user); showVerification(cred.user);
+      } else {
+        const cred = await A.signInWithEmailAndPassword(auth, email, password);
+        await A.reload(cred.user);
+        if (!cred.user.emailVerified) { await A.sendEmailVerification(cred.user); showVerification(cred.user); }
+        else showSignedIn(cred.user);
+      }
+    } catch (err) { show(err.message || 'Authentication failed.', 'error'); }
+  });
+  $('auth-forgot').addEventListener('click', async () => {
+    const email = $('auth-email').value.trim(); if (!email) return show('Enter your email address first.', 'error');
+    try { await A.sendPasswordResetEmail(auth, email); show(T.passwordReset, 'success'); } catch (e) { show(e.message, 'error'); }
+  });
+  $('auth-magic').addEventListener('click', async () => {
+    const email = $('auth-email').value.trim(); if (!email) return show('Enter your email address first.', 'error');
+    try { await A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + (nextParam ? '?next=' + encodeURIComponent(nextUrl) : ''), handleCodeInApp: true }); localStorage.setItem('worthly:emailForSignIn', email); show(T.sent, 'success'); } catch (e) { show(e.message, 'error'); }
+  });
+  $('auth-reload').addEventListener('click', async () => { if (!currentUser) return; await A.reload(currentUser); if (currentUser.emailVerified) showSignedIn(currentUser); else show(T.verifyText, 'error'); });
+  $('auth-resend').addEventListener('click', async () => { try { await A.sendEmailVerification(currentUser); show(T.sent, 'success'); } catch (e) { show(e.message, 'error'); } });
+  $('auth-signout').addEventListener('click', async () => { await A.signOut(auth); });
+  document.querySelectorAll('[data-provider]').forEach(button => button.addEventListener('click', async () => {
+    const id = button.dataset.provider;
+    const provider = id === 'google' ? new A.GoogleAuthProvider() : id === 'github' ? new A.GithubAuthProvider() : new A.FacebookAuthProvider();
+    try {
+      const result = await A.signInWithPopup(auth, provider);
+      await A.reload(result.user);
+      if (!result.user.emailVerified) { await A.sendEmailVerification(result.user); showVerification(result.user); }
+      else showSignedIn(result.user);
+    } catch (e) { show(e.message || 'Provider sign-in failed.', 'error'); }
+  }));
 }
-document.querySelectorAll('.auth-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-$('auth-switch').addEventListener('click', () => setMode(mode === 'signup' ? 'login' : 'signup'));
-$('auth-email-form').addEventListener('submit', async e => {
-  e.preventDefault(); if (!auth) return show(T.setup, 'error');
-  const email = $('auth-email').value.trim(), password = $('auth-password').value;
-  try {
-    if (mode === 'signup') {
-      if (password !== $('auth-confirm').value) throw new Error('Passwords do not match.');
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      const name = $('auth-name').value.trim(); if (name) await updateProfile(cred.user, { displayName: name });
-      await sendEmailVerification(cred.user); showVerification(cred.user);
-    } else {
-      const cred = await signInWithEmailAndPassword(auth, email, password);
-      await reload(cred.user);
-      if (!cred.user.emailVerified) { await sendEmailVerification(cred.user); showVerification(cred.user); }
-      else showSignedIn(cred.user);
-    }
-  } catch (err) { show(err.message || 'Authentication failed.', 'error'); }
-});
-$('auth-forgot').addEventListener('click', async () => {
-  if (!auth) return show(T.setup, 'error');
-  const email = $('auth-email').value.trim(); if (!email) return show('Enter your email address first.', 'error');
-  try { await sendPasswordResetEmail(auth, email); show(T.passwordReset, 'success'); } catch(e) { show(e.message, 'error'); }
-});
-$('auth-magic').addEventListener('click', async () => {
-  if (!auth) return show(T.setup, 'error');
-  const email = $('auth-email').value.trim(); if (!email) return show('Enter your email address first.', 'error');
-  try { await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true }); localStorage.setItem('worthly:emailForSignIn', email); show(T.sent, 'success'); } catch(e) { show(e.message, 'error'); }
-});
-$('auth-reload').addEventListener('click', async () => { if (!currentUser) return; await reload(currentUser); if (currentUser.emailVerified) showSignedIn(currentUser); else show(T.verifyText, 'error'); });
-$('auth-resend').addEventListener('click', async () => { try { await sendEmailVerification(currentUser); show(T.sent, 'success'); } catch(e) { show(e.message, 'error'); } });
-$('auth-signout').addEventListener('click', async () => { if (auth) await signOut(auth); });
-document.querySelectorAll('[data-provider]').forEach(button => button.addEventListener('click', async () => {
-  if (!auth) return show(T.setup, 'error');
-  const id = button.dataset.provider;
-  let provider;
-  if (id === 'google') provider = new GoogleAuthProvider();
-  if (id === 'github') provider = new GithubAuthProvider();
-  if (id === 'facebook') provider = new FacebookAuthProvider();
-  try {
-    const result = await signInWithPopup(auth, provider);
-    await reload(result.user);
-    if (!result.user.emailVerified) { await sendEmailVerification(result.user); showVerification(result.user); }
-    else showSignedIn(result.user);
-  } catch(e) { show(e.message || 'Provider sign-in failed.', 'error'); }
-}));
