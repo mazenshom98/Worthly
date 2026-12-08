@@ -43,6 +43,60 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // ---- Anonymous usage counters (written by src/track.js, read in /admin/stats.html) ----
+    // Writers can only add 1 to a known counter per request. Anyone could still call the API by hand, so treat the
+    // numbers as good estimates, not audited figures. Keep these key lists in sync with src/track.js.
+    function step(k) {
+      return !(k in request.resource.data)
+        || (k in resource.data
+            ? (request.resource.data[k] == resource.data[k] || request.resource.data[k] == resource.data[k] + 1)
+            : request.resource.data[k] == 1);
+    }
+    function pageDoc(id) { return id.matches('^' + today() + '__[a-z0-9~-]{1,100}$'); }
+
+    match /daily/{day} {
+      allow read: if isAdmin();
+      allow create: if day == today() && request.resource.data.keys().hasOnly(['views','visitors','sessions','calcs','pdfs','shares','lang_en','lang_ar','lang_fr','dev_m','dev_d','ref_search','ref_social','ref_direct','ref_other','pdf_invoice','pdf_proposal','pdf_quote','pdf_cv','pdf_letter','pdf_contract','pdf_other'])
+        && request.resource.data.values().hasOnly([1]);
+      allow update: if day == today() && request.resource.data.keys().hasOnly(['views','visitors','sessions','calcs','pdfs','shares','lang_en','lang_ar','lang_fr','dev_m','dev_d','ref_search','ref_social','ref_direct','ref_other','pdf_invoice','pdf_proposal','pdf_quote','pdf_cv','pdf_letter','pdf_contract','pdf_other'])
+        && step('views')
+        && step('visitors')
+        && step('sessions')
+        && step('calcs')
+        && step('pdfs')
+        && step('shares')
+        && step('lang_en')
+        && step('lang_ar')
+        && step('lang_fr')
+        && step('dev_m')
+        && step('dev_d')
+        && step('ref_search')
+        && step('ref_social')
+        && step('ref_direct')
+        && step('ref_other')
+        && step('pdf_invoice')
+        && step('pdf_proposal')
+        && step('pdf_quote')
+        && step('pdf_cv')
+        && step('pdf_letter')
+        && step('pdf_contract')
+        && step('pdf_other');
+    }
+    match /pages/{id} {
+      allow read: if isAdmin();
+      allow create: if pageDoc(id) && request.resource.data.keys().hasOnly(['views']) && request.resource.data.views == 1;
+      allow update: if pageDoc(id) && request.resource.data.keys().hasOnly(['views']) && request.resource.data.views == resource.data.views + 1;
+    }
+    match /stats/{id} {
+      allow get: if id == 'total';
+      allow list: if isAdmin();
+      allow create: if id == 'total' && request.resource.data.keys().hasOnly(['calcs','pdfs','shares']) && request.resource.data.values().hasOnly([1]);
+      allow update: if id == 'total' && request.resource.data.keys().hasOnly(['calcs','pdfs','shares'])
+        && step('calcs')
+        && step('pdfs')
+        && step('shares');
+    }
+
     // Newsletter sign-ups: anyone can add their own email once; only admins can read or delete the list.
     match /subscribers/{id} {
       allow create: if request.resource.data.keys().hasOnly(['email','lang','createdAt'])

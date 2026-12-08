@@ -18,6 +18,8 @@ Some links to tools and services are affiliate links. If you buy through them, w
 
 If enabled, we use Cloudflare Web Analytics, which is designed to work without cookies.
 
+We also keep simple anonymous counters in our own database: page views, visits, language, device type, where a visit came from (such as search or social media) and which tools are used. They contain no names, email addresses, IP addresses or the numbers you type, and they use no cookies. We do not count visits from browsers that send Do Not Track or Global Privacy Control.
+
 ## Contact
 
 Questions about this policy: {{email}}

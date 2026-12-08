@@ -18,6 +18,8 @@ Certains liens vers des outils et services sont des liens d'affiliation. Si vous
 
 Lorsqu'elles sont activées, nous utilisons Cloudflare Web Analytics, conçu pour fonctionner sans cookies.
 
+Nous conservons aussi de simples compteurs anonymes dans notre propre base : pages vues, visites, langue, type d’appareil, provenance de la visite (recherche ou réseaux sociaux, par exemple) et outils utilisés. Ils ne contiennent ni nom, ni e-mail, ni adresse IP, ni les chiffres que vous saisissez, et n’utilisent aucun cookie. Nous ne comptons pas les visites des navigateurs qui envoient Do Not Track ou Global Privacy Control.
+
 ## Contact
 
 Questions sur cette politique : {{email}}

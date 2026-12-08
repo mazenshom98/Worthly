@@ -94,6 +94,7 @@ if (existsSync(join(ROOT, 'admin'))) cpSync(join(ROOT, 'admin'), join(DIST, 'adm
 const CSS = `/assets/style.css?v=${hash('src/style.css')}`;
 const JS = `/assets/app.js?v=${hash('src/app.js')}`;
 const DOCJS = `/assets/doc.js?v=${hash('src/doc.js')}`;
+const TRACKJS = `/assets/track.js?v=${hash('src/track.js')}`;
 const ACCOUNTJS = `/assets/account.js?v=${hash('src/account.js')}`;
 const urls = [];
 const lastmod = {};
@@ -216,6 +217,7 @@ ${socialMeta({ L, title, description, canonical, image: base ? (image || ogDefau
 ${jsonld ? `<script type="application/ld+json">${jsonForHtml(jsonld)}</script>` : ''}
 <script>window.WORTHLY=${jsonForHtml({ lang: L.code, locale: L.locale, dir: L.dir, base: `/${L.code}/`, site: base, limit: DAILY_LIMIT, guestLimit: GUEST_LIMIT, i18n: { common: UI[L.code].common, nav: UI[L.code].nav } })};</script>
 <script src="${DOCJS}" defer></script>
+<script src="${TRACKJS}" defer></script>
 ${headExtras()}</head>
 <body class="${bodyClass}">
 <header class="site"><div class="wrap head">
@@ -281,7 +283,7 @@ function calcMain(L, job, opts = {}) {
     },
   };
   return `<main class="wrap">
-<section class="lead"><h1>${esc(opts.h1 || (job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title))}</h1><p>${esc(opts.p || (job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text))}</p>${(opts.tips || (job ? J.tips : null)) ? `<ul class="job-tips">${(opts.tips || J.tips).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+<section class="lead"><h1>${esc(opts.h1 || (job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title))}</h1><p>${esc(opts.p || (job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text))}</p>${!job && !opts.preset && !opts.embed ? `<p class="counter" data-counter hidden data-min="${Number(settings.counterMin) >= 0 ? Number(settings.counterMin) : 50}" data-locale="${esc(L.locale)}" data-calc="${esc(ET[L.code].counter.calc)}" data-pdf="${esc(ET[L.code].counter.pdf)}"></p>` : ''}${(opts.tips || (job ? J.tips : null)) ? `<ul class="job-tips">${(opts.tips || J.tips).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <div class="cur"><label for="cur">${esc(t.currency.label)}</label><select id="cur"></select></div></section>
 <div class="grid">
   <div class="col">

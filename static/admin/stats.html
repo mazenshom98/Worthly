@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Worthly Stats</title><link rel="stylesheet" href="/assets/style.css">
+<style>
+.adm-nav{display:flex;gap:14px;margin-inline-start:auto;font-weight:600}.adm-nav a[aria-current]{color:var(--accent);text-decoration:underline}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.tb button{font:inherit;font-weight:600;cursor:pointer;background:var(--surface);color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 13px}
+.tb button.on{background:var(--accent);color:var(--accent-fg)}.tb .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 18px}
+.kp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kp span{display:block;color:var(--muted);font-size:.85rem}.kp b{display:block;font-size:1.7rem;line-height:1.2;margin-top:2px}
+.kp small{display:block;margin-top:2px;font-size:.8rem;color:var(--muted)}.up{color:var(--accent)!important}.down{color:#c0392b!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card h2{font-size:1.05rem;margin:0 0 12px}
+.chart{display:flex;align-items:flex-end;gap:1px;height:170px;border-bottom:1px solid var(--line)}
+.chart i{flex:1;min-width:1px;background:var(--accent);opacity:.85;border-radius:2px 2px 0 0}.chart i:hover{opacity:1}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.bl{list-style:none;margin:0;padding:0}.bl li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:9px 0;font-size:.92rem}
+.bl .b{grid-column:1/-1;height:6px;background:var(--accent-soft);border-radius:4px;overflow:hidden}.bl .b i{display:block;height:100%;background:var(--accent)}
+.bl .lbl{overflow-wrap:anywhere}.muted{color:var(--muted);font-size:.85rem}
+select#metric{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+pre#testout{white-space:pre-wrap;word-break:break-word;font-size:.8rem;background:var(--accent-soft);padding:10px;border-radius:8px;display:none}
+</style></head><body>
+<header class="site"><div class="wrap head"><a class="brand" href="/">Worthly.</a><h2 style="margin:0">Stats</h2><nav class="adm-nav"><a href="/admin/stats.html" aria-current="page">Stats</a><a href="/admin/users.html">Users</a><a href="/admin/">Content</a></nav></div></header>
+<main class="wrap" style="padding-block:24px">
+<p id="status">Checking administrator access…</p>
+<div id="app" hidden>
+  <div class="tb" id="ranges"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div class="tb" style="margin-top:0"><h2 style="margin:0">Over time</h2><span class="sp"></span><select id="metric" aria-label="Metric"></select></div><div class="chart" id="chart"></div><div class="axis"><span id="ax1"></span><span id="ax2"></span></div></div>
+  <div class="cols">
+    <div class="card"><h2>Top pages</h2><ul class="bl" id="pagesL"></ul></div>
+    <div class="card"><h2>Where visitors come from</h2><ul class="bl" id="srcL"></ul></div>
+    <div class="card"><h2>Language</h2><ul class="bl" id="langL"></ul></div>
+    <div class="card"><h2>Device</h2><ul class="bl" id="devL"></ul></div>
+    <div class="card"><h2>Documents created (PDF)</h2><ul class="bl" id="pdfL"></ul></div>
+    <div class="card"><h2>Accounts and audience</h2><ul class="bl" id="accL"></ul></div>
+  </div>
+  <div class="card"><h2>All time</h2><div class="kpis" id="allK" style="margin:0"></div></div>
+  <div class="tb"><button type="button" id="csv">Download CSV (daily)</button><button type="button" id="test">Send test event</button><span class="muted">The test sends one view the same way a visitor's browser does, so you can check the rules.</span></div>
+  <pre id="testout"></pre>
+  <p class="muted">Counted without cookies or personal data. Skipped: bots, Do Not Track / Global Privacy Control, localhost and admin pages. Visitors = distinct browsers per day. Country and bot-filtered traffic come from Cloudflare Web Analytics, which is more complete for raw traffic. Numbers here are good estimates, not audited figures.</p>
+</div>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,getDocs,getDoc,doc,query,where,orderBy,documentId,getCountFromServer} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const ADMIN='pmworthly@gmail.com',cfg=window.WORTHLY_FIREBASE_CONFIG||{},$=id=>document.getElementById(id),status=$('status');
+const esc=(s='')=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=n=>Math.round(n||0).toLocaleString('en');
+const key=off=>{const d=new Date();d.setUTCDate(d.getUTCDate()+off);return String(d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate())};
+const fmtDay=k=>`${k.slice(0,4)}-${k.slice(4,6)}-${k.slice(6)}`;
+const addDays=(k,n)=>{const d=new Date(Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6)));d.setUTCDate(d.getUTCDate()+n);return String(d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate())};
+const METRICS={visitors:'Visitors',sessions:'Sessions',views:'Page views',calcs:'Calculator uses',pdfs:'PDFs created',shares:'Shares'};
+const RANGES=[[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'12 months'],[0,'All time']];
+let range=30,metric='visitors',rows=[],db;
+
+if(!cfg.apiKey||String(cfg.apiKey).startsWith('YOUR_'))status.textContent='Firebase is not configured.';
+else{const app=initializeApp(cfg),auth=getAuth(app);db=getFirestore(app);
+onAuthStateChanged(auth,async user=>{
+  if(!user){status.textContent='Please sign in with the administrator account (open the site, log in, then come back).';return}
+  if((user.email||'').toLowerCase()!==ADMIN||!user.emailVerified){status.textContent='Access denied. Verified administrator account required.';return}
+  $('app').hidden=false;status.textContent='Loading…';init();await load();
+});}
+
+function init(){
+  $('ranges').innerHTML=RANGES.map(([d,l])=>`<button type="button" data-r="${d}" class="${d===range?'on':''}">${l}</button>`).join('');
+  $('ranges').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.r;[...$('ranges').children].forEach(x=>x.classList.toggle('on',x===b));load()};
+  $('metric').innerHTML=Object.entries(METRICS).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+  $('metric').onchange=e=>{metric=e.target.value;drawChart(cur)};
+  $('csv').onclick=csv;$('test').onclick=sendTest;
+}
+
+let cur=[],prev=[],pagesDocs=[];
+async function load(){
+  status.textContent='Loading…';
+  const today=key(0);
+  const from=range?key(-(range*2-1)):'00000000';   // twice the window so we can compare with the previous period
+  try{
+    const [dSnap,pSnap]=await Promise.all([
+      getDocs(query(collection(db,'daily'),where(documentId(),'>=',from),orderBy(documentId()))),
+      getDocs(query(collection(db,'pages'),where(documentId(),'>=',range?key(-(range-1)):'0'),orderBy(documentId()))),
+    ]);
+    const byDay={};dSnap.forEach(d=>{byDay[d.id]={day:d.id,...d.data()}});
+    let start=range?key(-(range*2-1)):(dSnap.docs[0]?.id||today);
+    const all=[];for(let k=start;k<=today;k=addDays(k,1))all.push(byDay[k]||{day:k});
+    if(range){prev=all.slice(0,range);cur=all.slice(range)}else{prev=[];cur=all}
+    pagesDocs=pSnap.docs.map(d=>({id:d.id,views:d.data().views||0}));
+    render();
+    const n=dSnap.size;status.textContent=n?`Updated ${new Date().toLocaleTimeString('en')} · ${n} day record${n===1?'':'s'} loaded`:'No data yet. Visit the site (not from localhost), then reload this page. Use "Send test event" below to check that tracking is allowed.';
+  }catch(e){status.textContent='Could not load stats: '+(e.code||e.message)+'. Publish the updated firestore.rules and make sure you are signed in as the administrator.';}
+  loadAccounts();loadAll();
+}
+const sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0);
+function delta(c,p){if(!range)return'';if(!p)return c?'<small class="up">new</small>':'<small>no change</small>';const x=(c-p)/p*100;return`<small class="${x>=0?'up':'down'}">${x>=0?'▲':'▼'} ${Math.abs(x).toFixed(0)}% vs previous ${range} days</small>`}
+function render(){
+  const k=(l,key,extra='')=>{const c=sum(cur,key),p=sum(prev,key);return`<div class="kp"><span>${l}</span><b>${N(c)}</b>${extra||delta(c,p)}</div>`};
+  const v=sum(cur,'visitors'),s=sum(cur,'sessions'),w=sum(cur,'views'),c=sum(cur,'calcs'),p=sum(cur,'pdfs');
+  const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'–';
+  $('kpis').innerHTML=k('Visitors','visitors')+k('Sessions','sessions')+k('Page views','views',`<small>${s?(w/s).toFixed(1):'–'} pages per session</small>`)+
+    k('Calculator uses','calcs',`<small>${pct(c,v)} of visitors</small>`)+k('PDFs created','pdfs',`<small>${pct(p,v)} of visitors</small>`)+k('Shares','shares');
+  drawChart(cur);
+  list('srcL',[['Search',sum(cur,'ref_search')],['Social media',sum(cur,'ref_social')],['Direct / unknown',sum(cur,'ref_direct')],['Other websites',sum(cur,'ref_other')]]);
+  list('langL',[['English',sum(cur,'lang_en')],['العربية',sum(cur,'lang_ar')],['Français',sum(cur,'lang_fr')]]);
+  list('devL',[['Mobile',sum(cur,'dev_m')],['Desktop / tablet',sum(cur,'dev_d')]]);
+  list('pdfL',['invoice','proposal','quote','cv','letter','contract','other'].map(t=>[({quote:'Rate quote',cv:'CV',letter:'Cover letter'})[t]||t[0].toUpperCase()+t.slice(1),sum(cur,'pdf_'+t)]));
+  const agg={};pagesDocs.forEach(d=>{const path=(d.id.split('__')[1]||'~').replace(/~/g,'/');agg[path]=(agg[path]||0)+d.views});
+  list('pagesL',Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,15),true);
+}
+function list(id,items,link){
+  const total=items.reduce((s,x)=>s+x[1],0),max=Math.max(1,...items.map(x=>x[1]));
+  $(id).innerHTML=items.length&&total?items.map(([l,n])=>`<li><span class="lbl">${link?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`:esc(l)}</span><b>${N(n)} <span class="muted">${(n/total*100).toFixed(0)}%</span></b><span class="b"><i style="width:${n/max*100}%"></i></span></li>`).join(''):'<li class="muted">No data yet</li>';
+}
+function drawChart(a){
+  const vals=a.map(r=>r[metric]||0),max=Math.max(1,...vals);
+  $('chart').innerHTML=vals.map((n,i)=>`<i style="height:${Math.max(n?3:0,n/max*100)}%" title="${fmtDay(a[i].day)}: ${N(n)} ${METRICS[metric].toLowerCase()}"></i>`).join('');
+  $('ax1').textContent=a[0]?fmtDay(a[0].day):'';$('ax2').textContent=a.length?`${fmtDay(a[a.length-1].day)} · peak ${N(max)}`:'';
+}
+async function loadAccounts(){
+  const cnt=async(q)=>{try{return (await getCountFromServer(q)).data().count}catch(e){return null}};
+  const [users,verified,subs,pages]=await Promise.all([
+    cnt(collection(db,'users')),cnt(query(collection(db,'users'),where('emailVerified','==',true))),
+    cnt(collection(db,'subscribers')),cnt(collection(db,'publicProfiles'))]);
+  const f=x=>x==null?'n/a':N(x);
+  $('accL').innerHTML=[['Registered users',users],['Verified users',verified],['Newsletter subscribers',subs],['Public pages published',pages]].map(([l,n])=>`<li><span class="lbl">${l}</span><b>${f(n)}</b></li>`).join('');
+}
+async function loadAll(){
+  try{
+    const snap=await getDocs(collection(db,'daily'));let v=0,s=0,w=0,days=0;snap.forEach(d=>{const x=d.data();v+=x.visitors||0;s+=x.sessions||0;w+=x.views||0;days++});
+    let t={};try{const d=await getDoc(doc(db,'stats','total'));t=d.exists()?d.data():{}}catch(e){}
+    const k=(l,n)=>`<div class="kp"><span>${l}</span><b>${N(n)}</b></div>`;
+    $('allK').innerHTML=k('Visitor-days',v)+k('Sessions',s)+k('Page views',w)+k('Calculator uses',t.calcs||0)+k('PDFs created',t.pdfs||0)+k('Shares',t.shares||0)+k('Days tracked',days);
+  }catch(e){}
+}
+function csv(){
+  const cols=['day','visitors','sessions','views','calcs','pdfs','shares','lang_en','lang_ar','lang_fr','dev_m','dev_d','ref_search','ref_social','ref_direct','ref_other','pdf_invoice','pdf_proposal','pdf_quote','pdf_cv','pdf_letter','pdf_contract','pdf_other'];
+  const out=[cols.join(',')].concat(cur.map(r=>cols.map(c=>c==='day'?fmtDay(r.day):(r[c]||0)).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'}));a.download='worthly-stats.csv';a.click();
+}
+async function sendTest(){
+  const out=$('testout');out.style.display='block';out.textContent='Sending…';
+  const DB=`projects/${cfg.projectId}/databases/(default)/documents`;
+  const body={writes:[{update:{name:`${DB}/daily/${key(0)}`,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:'views',increment:{integerValue:'1'}}]}]};
+  try{
+    const r=await fetch(`https://firestore.googleapis.com/v1/${DB}:commit?key=${encodeURIComponent(cfg.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const t=await r.text();
+    out.textContent=r.ok?'OK (200): public tracking is allowed by your Firestore rules. Reload the page to see the extra view.':`FAILED (${r.status}). Publish the latest firestore.rules in Firebase Console, then try again.\n\n${t.slice(0,600)}`;
+  }catch(e){out.textContent='Network error: '+e.message}
+}
+</script><script src="/assets/firebase-config.js"></script></body></html>
