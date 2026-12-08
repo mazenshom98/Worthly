@@ -1,5 +1,6 @@
 // Builds the tool pages, account page, CV and cover-letter pages for one language.
 import { UI, DAILY_LIMIT, GUEST_LIMIT } from './ui-text.mjs';
+import { ET, EXTRA_TOOLS, EXTRA_SLUG } from './extra-text.mjs';
 
 const I = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICONS = {
@@ -10,6 +11,8 @@ export const ICONS = {
   letter: I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
   contract: I('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h4"/><path d="M14 3v5h5"/>'),
   followup: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>'),
+  fees: I('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/>'),
+  late: I('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),
 };
 export const TOOL_ORDER = ['invoice', 'proposal', 'contract', 'followup', 'tracker', 'cv', 'letter'];
 const SLUG = { letter: 'cover-letter', followup: 'payment-reminder' };
@@ -17,7 +20,9 @@ export const toolHref = (code, k) => `/${code}/tools/${SLUG[k] || k}/`;
 
 export function toolCards(L) {
   const u = UI[L.code], arrow = L.dir === 'rtl' ? '←' : '→';
-  return `<div class="tool-cards">${TOOL_ORDER.map((k) => `<a class="panel tool-card" href="${toolHref(L.code, k)}"><span class="ti">${ICONS[k]}</span><h3>${u.tools.items[k].t}</h3><p>${u.tools.items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`).join('')}</div>`;
+  const core = TOOL_ORDER.map((k) => `<a class="panel tool-card" href="${toolHref(L.code, k)}"><span class="ti">${ICONS[k]}</span><h3>${u.tools.items[k].t}</h3><p>${u.tools.items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`);
+  const extra = EXTRA_TOOLS.map((k) => `<a class="panel tool-card" href="/${L.code}/tools/${EXTRA_SLUG[k]}/"><span class="ti">${ICONS[k]}</span><h3>${ET[L.code].items[k].t}</h3><p>${ET[L.code].items[k].d}</p><span class="go">${u.tools.open} ${arrow}</span></a>`);
+  return `<div class="tool-cards">${core.concat(extra).join('')}</div>`;
 }
 export function showcase(L) {
   const u = UI[L.code], arrow = L.dir === 'rtl' ? '←' : '→';

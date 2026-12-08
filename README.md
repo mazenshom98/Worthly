@@ -160,3 +160,14 @@ Old `/tools/cv/` redirects to `/{lang}/tools/cv/`. Strings for all new features 
 - لو مفيش معاينة لسه: تأكد إن `siteUrl` في `content/settings.json` هو الدومين الفعلي.
 - روابط حساباتك (LinkedIn/X/…) من Settings تظهر في الفوتر وفي بيانات Schema.org.
 - ملفات RSS: `/en/feed.xml` و`/ar/feed.xml` و`/fr/feed.xml`.
+
+## الإضافات الجديدة
+
+- **أدوات:** حاسبة رسوم Fiverr/Upwork (`/tools/platform-fees/`) وحاسبة غرامة التأخير (`/tools/late-fee/`). النصوص في `extra-text.mjs` والكود في `build-extra.mjs`. نسب الرسوم الافتراضية (Fiverr 20%، Upwork 10%) قابلة للتعديل في الصفحة، وراجعها كل فترة.
+- **مهن جديدة:** سوشيال ميديا، UI/UX، تعليق صوتي، تسويق، تصوير (`JOBS` في `langs.mjs`).
+- **صفحات الدول:** مصر والسعودية والإمارات (`COUNTRIES` في `langs.mjs`). نسبة الضريبة فيها رقم استرشادي فقط.
+- **المدونة:** صفحة `/blog/` فيها كل المقالات كاملة مع فهرس، ولكل مقال صفحته الخاصة للمشاركة.
+- **Widget للتضمين:** `/widget/` فيه كود iframe جاهز، والحاسبة المضمّنة (`/embed/`) فيها رابط يرجع للموقع.
+- **النشرة البريدية:** تُحفظ الإيميلات في Firestore (مجموعة `subscribers`). انشر `firestore.rules` من جديد، والصندوق يظهر فقط لو Firebase مفعّل. القائمة تظهر من Firebase Console أو لحساب الأدمن.
+- **آراء المستخدمين:** أضف عناصر `{ "name": "", "role": "", "text": "" }` في `testimonials` داخل `content/settings.json`، وتظهر تلقائيًا. لا تضف إلا آراء حقيقية.
+- **الإعلان الوهمي:** تم إخفاؤه. نصه القديم محفوظ في `content/ad-placeholder.html` لو حبيت ترجّعه في `adBlockHtml`.

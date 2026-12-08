@@ -13,4 +13,12 @@ export const CURRENCIES = [
 ];
 
 // Profession landing pages: default billable share (%) for the calculator.
-export const JOBS = { designer: 55, developer: 65, writer: 60, translator: 70, editor: 55 };
+export const JOBS = { designer: 55, developer: 65, writer: 60, translator: 70, editor: 55, social: 55, uiux: 55, voice: 60, marketer: 60, photographer: 45 };
+
+// Country pages: calculator preset with the local currency and an illustrative tax default.
+// The tax value is only a starting point; users change it. Slug is used in /<lang>/rate-in/<slug>/.
+export const COUNTRIES = {
+  egypt: { currency: 'EGP', tax: 15 },
+  'saudi-arabia': { currency: 'SAR', tax: 0 },
+  uae: { currency: 'AED', tax: 0 },
+};

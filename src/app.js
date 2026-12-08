@@ -40,7 +40,7 @@
   });
 
   var savedCur = safe(function () { return localStorage.getItem('worthly:cur'); });
-  curSel.value = cfg.currencies.indexOf(savedCur) > -1 ? savedCur : (cfg.currencies.indexOf(cfg.defaultCurrency) > -1 ? cfg.defaultCurrency : 'USD');
+  curSel.value = cfg.forceCurrency && cfg.currencies.indexOf(cfg.forceCurrency) > -1 ? cfg.forceCurrency : cfg.currencies.indexOf(savedCur) > -1 ? savedCur : (cfg.currencies.indexOf(cfg.defaultCurrency) > -1 ? cfg.defaultCurrency : 'USD');
   var saved = safe(function () { return JSON.parse(localStorage.getItem('worthly') || 'null'); });
   if (saved && !cfg.preset) IDS.forEach(function (id) { if (saved[id] != null && $(id)) $(id).value = saved[id]; });
 

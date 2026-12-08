@@ -43,6 +43,19 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // Newsletter sign-ups: anyone can add their own email once; only admins can read or delete the list.
+    match /subscribers/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email','lang','createdAt'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
+        && id == request.resource.data.email
+        && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.lang in ['en','ar','fr']
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
     match /users/{uid} {
       allow create: if isOwner(uid) && validProfile(uid, request.resource.data)
         && request.resource.data.createdAt == request.time;
