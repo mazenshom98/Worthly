@@ -8,6 +8,7 @@ import { UI, DAILY_LIMIT, GUEST_LIMIT } from './ui-text.mjs';
 import { buildToolPages, showcase, TOOL_ORDER, toolHref } from './build-tools.mjs';
 import { buildExtraPages, newsletterBox, proofBlock } from './build-extra.mjs';
 import { ET } from './extra-text.mjs';
+import { homeMain } from './build-home.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -158,7 +159,7 @@ function shareBar(L, url, title, { cta = true, script = true } = {}) {
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
   ];
   return `<aside class="share-box" aria-label="${esc(S.label)}"><strong>${esc(S.label)}</strong><div class="share-links">${links.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}<button type="button" data-copy-link="${esc(url)}" data-done="${esc(S.copied)}">${esc(S.copy)}</button></div></aside>
-${cta ? `<aside class="post-cta"><p>${esc(S.cta)}</p><a class="copy" href="/${L.code}/">${esc(S.ctaBtn)}</a></aside>` : ''}
+${cta ? `<aside class="post-cta"><p>${esc(S.cta)}</p><a class="copy" href="/${L.code}/calculator/">${esc(S.ctaBtn)}</a></aside>` : ''}
 ${script ? SHARE_JS : ''}`;
 }
 const SHARE_JS = `<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-copy-link]');if(!b)return;var u=b.getAttribute('data-copy-link'),d=b.getAttribute('data-done'),o=b.textContent;function ok(){b.textContent=d;setTimeout(function(){b.textContent=o},1800)}if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,function(){prompt('',u)});else prompt('',u)});</script>`;
@@ -181,7 +182,7 @@ function layout({ L, title, description, sub, alts, main, jsonld, bodyClass = ''
     const href = alts[l.code] || `/${l.code}/`;
     return `<a lang="${l.code}" hreflang="${l.code}" href="${href}"${l.code === L.code ? ' aria-current="true"' : ''}>${esc(l.name)}</a>`;
   }).join('');
-  const isCalc = sub === '';
+  const isCalc = sub === 'calculator/';
   const isBlog = sub.startsWith('blog');
   const footerLinks = pages.map((p) => `<a href="/${L.code}/${p.slug}/">${esc(p.meta.title || p.slug)}</a>`).join('');
   const socialItems = [
@@ -226,7 +227,7 @@ ${headExtras()}</head>
 <header class="site"><div class="wrap head">
   <a class="brand" href="/${L.code}/"><img src="/icons/logo-96.png" width="34" height="34" alt=""><span>Worthly</span></a>
   <nav aria-label="Main">
-    <a href="/${L.code}/"${isCalc ? ' aria-current="page"' : ''}>${esc(t.nav.calculator)}</a>
+    <a href="/${L.code}/calculator/"${isCalc ? ' aria-current="page"' : ''}>${esc(t.nav.calculator)}</a>
     <a href="/${L.code}/blog/"${isBlog ? ' aria-current="page"' : ''}>${esc(t.nav.blog)}</a>
     <div class="nav-drop"><a href="/${L.code}/tools/"${sub.startsWith('tools') ? ' aria-current="page"' : ''}>${esc(UI[L.code].nav.tools)} <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="drop">${TOOL_ORDER.map((k) => `<a href="${toolHref(L.code, k)}">${esc(UI[L.code].tools.items[k].t)}</a>`).join('')}</div></div>
     <a class="nav-auth" href="/${L.code}/auth/"${sub.startsWith('auth') ? ' aria-current="page"' : ''}>${esc(UI[L.code].nav.login)}</a>
@@ -358,11 +359,20 @@ for (const L of LANGS) {
 
   // calculator
   const alts = Object.fromEntries(LANGS.map((l) => [l.code, `/${l.code}/`]));
+  const calcAlts = Object.fromEntries(LANGS.map((l) => [l.code, `/${l.code}/calculator/`]));
   emit(L, '', layout({
     L, title: t.meta.title, description: t.meta.description, sub: '', alts,
+    main: homeMain(L, esc), bodyClass: 'is-home',
+    jsonld: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebSite', name: 'Worthly', url: `${base}/`, inLanguage: LANGS.map((l) => l.code) },
+      orgLd(),
+    ] },
+  }));
+  emit(L, 'calculator/', layout({
+    L, title: t.meta.title, description: t.meta.description, sub: 'calculator/', alts: calcAlts,
     main: calcMain(L),
     jsonld: { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'WebApplication', name: 'Worthly', url: `${base}/${L.code}/`, description: t.meta.description, image: absUrl(ogDefault(L.code)), applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: L.code, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+      { '@type': 'WebApplication', name: 'Worthly', url: `${base}/${L.code}/calculator/`, description: t.meta.description, image: absUrl(ogDefault(L.code)), applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: L.code, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
       { '@type': 'WebSite', name: 'Worthly', url: `${base}/`, inLanguage: LANGS.map((l) => l.code) },
       orgLd(),
       homeFaqLd(L.code),
