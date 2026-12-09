@@ -24,7 +24,7 @@
       var min = parseInt(el.getAttribute('data-min'), 10) || 0, fmt;
       try { fmt = new Intl.NumberFormat(el.getAttribute('data-locale') || undefined); } catch (e) { fmt = { format: String } }
       var parts = [];
-      [['calcs', 'data-calc'], ['pdfs', 'data-pdf']].forEach(function (p) {
+      [['calcs', 'data-calc'], ['pdfs', 'data-pdf'], ['shares', 'data-share']].forEach(function (p) {
         var n = t[p[0]] || 0;
         if (n >= min && n > 0) parts.push('<span><b>' + fmt.format(n) + '</b> ' + (el.getAttribute(p[1]) || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>');
       });

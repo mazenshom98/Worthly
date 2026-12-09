@@ -290,7 +290,7 @@ function calcMain(L, job, opts = {}) {
     },
   };
   return `<main class="wrap">
-<section class="lead"><h1>${esc(opts.h1 || (job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title))}</h1><p>${esc(opts.p || (job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text))}</p>${!job && !opts.preset && !opts.embed ? `<ul class="trust">${ET[L.code].trust.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="counter" data-counter hidden data-min="${Number(settings.counterMin) >= 0 ? Number(settings.counterMin) : 50}" data-locale="${esc(L.locale)}" data-calc="${esc(ET[L.code].counter.calc)}" data-pdf="${esc(ET[L.code].counter.pdf)}"></p>` : ''}${(opts.tips || (job ? J.tips : null)) ? `<ul class="job-tips">${(opts.tips || J.tips).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+<section class="lead"><h1>${esc(opts.h1 || (job ? U.x.jobPage.h1.replace('{job}', J.n) : t.hero.title))}</h1><p>${esc(opts.p || (job ? U.x.jobPage.p.replace(/\{job\}/g, J.n) : t.hero.text))}</p>${!job && !opts.preset && !opts.embed ? `<ul class="trust">${ET[L.code].trust.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="counter" data-counter hidden data-min="${Number(settings.counterMin) >= 0 ? Number(settings.counterMin) : 50}" data-locale="${esc(L.locale)}" data-calc="${esc(ET[L.code].counter.calc)}" data-pdf="${esc(ET[L.code].counter.pdf)}" data-share="${esc(ET[L.code].counter.share)}"></p>` : ''}${(opts.tips || (job ? J.tips : null)) ? `<ul class="job-tips">${(opts.tips || J.tips).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <div class="cur"><label for="cur">${esc(t.currency.label)}</label><select id="cur"></select></div></section>
 <div class="grid">
   <div class="col">

@@ -79,6 +79,19 @@ async function load(fb, user) {
   $('acc-meter-wrap').setAttribute('aria-valuemax', String(limit));
   $('acc-meter').dataset.full = used >= limit ? '1' : '';
 
+  // Pro plan (granted from the admin panel)
+  try {
+    const ps = await F.getDoc(F.doc(db, 'premium', user.uid)); const pd = ps.exists() ? ps.data() : null;
+    const un = pd && pd.until && pd.until.toDate ? pd.until.toDate() : null;
+    if (pd && (!un || un > new Date())) {
+      const lg = document.documentElement.lang, L = { en: ['Pro plan', 'No daily limit. Active until', 'No daily limit. Lifetime access.'], ar: ['خطة Pro', 'بدون حد يومي. فعّالة حتى', 'بدون حد يومي. اشتراك مدى الحياة.'], fr: ['Offre Pro', 'Sans limite quotidienne. Valable jusqu’au', 'Sans limite quotidienne. Accès à vie.'] }[lg] || ['Pro plan', 'No daily limit. Active until', 'No daily limit. Lifetime access.'];
+      const h = document.querySelector('.plan-row h2'); if (h) h.textContent = L[0];
+      const up = document.querySelector('.plan-row .link-more'); if (up) up.hidden = true;
+      $('acc-usage').textContent = un ? L[1] + ' ' + un.toLocaleDateString(P.locale || undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : L[2];
+      $('acc-meter-wrap').hidden = true;
+    }
+  } catch (e) { console.warn(e); }
+
   // stats + activity
   const col = F.collection(db, 'users', user.uid, 'activity');
   try {

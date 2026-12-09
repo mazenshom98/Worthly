@@ -9,7 +9,7 @@ const safe = (fn, d = null) => { try { return fn(); } catch { return d; } };
 const dayKey = () => { const d = new Date(); return String(d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate()); };
 const fill = (s, m) => String(s || '').replace(/\{(\w+)\}/g, (x, k) => (m[k] != null ? m[k] : x));
 
-const A = window.WorthlyAccount = { LIMIT, GUEST_LIMIT, current: null, profile: null };
+const A = window.WorthlyAccount = { LIMIT, GUEST_LIMIT, current: null, profile: null, premium: null, premiumReady: Promise.resolve() };
 
 /* ---------- header user chip ---------- */
 const authLink = document.querySelector('.nav-auth');
@@ -27,6 +27,7 @@ function renderNav(u) {
   menu = document.createElement('div');
   menu.className = 'user-menu';
   menu.innerHTML = '<button type="button" class="user-chip" aria-haspopup="menu" aria-expanded="false"><span class="avatar"></span><span class="uname"></span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="user-pop" role="menu" hidden><a role="menuitem" class="up-profile"></a><button type="button" role="menuitem" class="up-out"></button></div>';
+  if (A.premium) { const b = document.createElement('span'); b.className = 'pro-badge'; b.textContent = 'PRO'; menu.querySelector('.uname').after(b); }
   menu.querySelector('.avatar').textContent = name.charAt(0).toUpperCase();
   menu.querySelector('.uname').textContent = name;
   const prof = menu.querySelector('.up-profile'); prof.textContent = (T.nav && T.nav.profile) || 'My profile'; prof.href = (W.base || '/en/') + 'account/';
@@ -65,6 +66,16 @@ async function syncProfile(user, fb) {
   }
   safe(() => sessionStorage.setItem(key, '1'));
 }
+async function loadPremium(user, fb) {
+  try {
+    const s = await fb.F.getDoc(fb.F.doc(fb.db, 'premium', user.uid));
+    const d = s.exists() ? s.data() : null;
+    const until = d && d.until && d.until.toMillis ? d.until.toMillis() : null;
+    A.premium = d && (until === null || until > Date.now()) ? { until } : null;
+  } catch { A.premium = null; }
+  A.refreshNav();
+  document.dispatchEvent(new CustomEvent('worthly:premium'));
+}
 export function ensureAuth() {
   if (authReady) return authReady;
   authReady = getFb().then((fb) => new Promise((resolve) => {
@@ -77,7 +88,9 @@ export function ensureAuth() {
         safe(() => localStorage.setItem(HINT, JSON.stringify({ n: ok.displayName || '', e: ok.email || '' })));
         renderNav({ n: ok.displayName, e: ok.email });
         syncProfile(ok, fb).catch(() => {});
+        A.premiumReady = loadPremium(ok, fb);
       } else {
+        A.premium = null;
         safe(() => localStorage.removeItem(HINT));
         renderNav(null);
       }
@@ -129,6 +142,11 @@ A.consume = async function (kind, title) {
   }
   try {
     const fb = await getFb(); const { F, db } = fb; const key = dayKey();
+    await A.premiumReady;
+    if (A.premium) {   // Pro: no daily limit, activity is still logged
+      F.addDoc(F.collection(db, 'users', user.uid, 'activity'), { type: kind, title: String(title || '').slice(0, 120), lang: W.lang || 'en', createdAt: F.serverTimestamp() }).catch(() => {});
+      return { ok: true, used: 0, limit: 0, remaining: 0, guest: false, pro: true };
+    }
     const usageRef = F.doc(db, 'users', user.uid, 'usage', key);
     const actRef = F.doc(F.collection(db, 'users', user.uid, 'activity'));
     const out = await F.runTransaction(db, async (tx) => {
