@@ -144,8 +144,9 @@ A.consume = async function (kind, title) {
     const fb = await getFb(); const { F, db } = fb; const key = dayKey();
     await A.premiumReady;
     if (A.premium) {   // Pro: no daily limit, activity is still logged
-      F.addDoc(F.collection(db, 'users', user.uid, 'activity'), { type: kind, title: String(title || '').slice(0, 120), lang: W.lang || 'en', createdAt: F.serverTimestamp() }).catch(() => {});
-      return { ok: true, used: 0, limit: 0, remaining: 0, guest: false, pro: true };
+      const pRef = F.doc(F.collection(db, 'users', user.uid, 'activity'));
+      F.setDoc(pRef, { type: kind, title: String(title || '').slice(0, 120), lang: W.lang || 'en', createdAt: F.serverTimestamp() }).catch(() => {});
+      return { ok: true, used: 0, limit: 0, remaining: 0, guest: false, pro: true, actId: pRef.id };
     }
     const usageRef = F.doc(db, 'users', user.uid, 'usage', key);
     const actRef = F.doc(F.collection(db, 'users', user.uid, 'activity'));
@@ -157,7 +158,7 @@ A.consume = async function (kind, title) {
       tx.set(actRef, { type: kind, title: String(title || '').slice(0, 120), lang: W.lang || 'en', createdAt: F.serverTimestamp() });
       return { ok: true, used: c + 1 };
     });
-    return result(out.ok, out.used, LIMIT, false);
+    return Object.assign(result(out.ok, out.used, LIMIT, false), { actId: actRef.id });
   } catch (e) {
     // Firestore unreachable or rules not published yet: fall back to a local counter so exports still work.
     console.warn('Worthly: quota check fell back to local counter', e && e.code);
@@ -166,6 +167,15 @@ A.consume = async function (kind, title) {
     l.bump();
     return result(true, l.used + 1, l.limit, false);
   }
+};
+
+// Keeps a copy of the exported document so it can be opened again from the profile page.
+A.saveDoc = async function (id, o) {
+  try {
+    const user = A.current; if (!user || !id || !o || String(o.html || '').length > 300000 || String(o.css || '').length > 20000) return;
+    const { F, db } = await getFb();
+    await F.setDoc(F.doc(db, 'users', user.uid, 'documents', id), { kind: o.kind, title: String(o.title || '').slice(0, 120), html: String(o.html || ''), css: String(o.css || ''), lang: o.lang || W.lang || 'en', dir: o.dir || W.dir || 'ltr', createdAt: F.serverTimestamp() });
+  } catch (e) { console.warn('Worthly: could not save a copy', e && e.code); }
 };
 
 A.usage = async function () {

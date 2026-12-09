@@ -95,6 +95,7 @@ const CSS = `/assets/style.css?v=${hash('src/style.css')}`;
 const JS = `/assets/app.js?v=${hash('src/app.js')}`;
 const DOCJS = `/assets/doc.js?v=${hash('src/doc.js')}`;
 const TRACKJS = `/assets/track.js?v=${hash('src/track.js')}`;
+const SITEJS = `/assets/site.js?v=${hash('src/site.js')}`;
 const ACCOUNTJS = `/assets/account.js?v=${hash('src/account.js')}`;
 const urls = [];
 const lastmod = {};
@@ -208,8 +209,9 @@ ${socialMeta({ L, title, description, canonical, image: base ? (image || ogDefau
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0A7A66">
 <meta name="author" content="Worthly">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A7A66'/%3E%3Cpath d='M7 10l4.5 12L16 13l4.5 9L25 10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="shortcut icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
@@ -218,10 +220,11 @@ ${jsonld ? `<script type="application/ld+json">${jsonForHtml(jsonld)}</script>` 
 <script>window.WORTHLY=${jsonForHtml({ lang: L.code, locale: L.locale, dir: L.dir, base: `/${L.code}/`, site: base, limit: DAILY_LIMIT, guestLimit: GUEST_LIMIT, i18n: { common: UI[L.code].common, nav: UI[L.code].nav } })};</script>
 <script src="${DOCJS}" defer></script>
 <script src="${TRACKJS}" defer></script>
+<script src="${SITEJS}" defer></script>
 ${headExtras()}</head>
 <body class="${bodyClass}">
 <header class="site"><div class="wrap head">
-  <a class="brand" href="/${L.code}/">Worthly</a>
+  <a class="brand" href="/${L.code}/"><img src="/icons/logo-96.png" width="34" height="34" alt=""><span>Worthly</span></a>
   <nav aria-label="Main">
     <a href="/${L.code}/"${isCalc ? ' aria-current="page"' : ''}>${esc(t.nav.calculator)}</a>
     <a href="/${L.code}/blog/"${isBlog ? ' aria-current="page"' : ''}>${esc(t.nav.blog)}</a>

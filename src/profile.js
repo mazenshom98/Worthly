@@ -92,6 +92,18 @@ async function load(fb, user) {
     }
   } catch (e) { console.warn(e); }
 
+  // open a saved document again
+  const RL = { en: ['Open again', 'Not saved'], ar: ['فتح وتحميل تاني', 'مش محفوظ'], fr: ['Rouvrir', 'Non enregistré'] }[document.documentElement.lang] || ['Open again', 'Not saved'];
+  async function reopen(id, b) {
+    let w = null; try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    try {
+      const s = await F.getDoc(F.doc(db, 'users', user.uid, 'documents', id));
+      if (!s.exists()) { if (w) w.close(); b.textContent = RL[1]; b.disabled = true; return; }
+      const WA = window.WorthlyAccount; if (WA && WA.premiumReady) await WA.premiumReady;
+      window.WorthlyDoc.reprint(s.data(), w);
+    } catch (e) { if (w) w.close(); console.warn(e); }
+  }
+
   // stats + activity
   const col = F.collection(db, 'users', user.uid, 'activity');
   try {
@@ -102,7 +114,7 @@ async function load(fb, user) {
     TYPES.forEach((t, i) => { const d = el('div', 'kpi'); d.appendChild(el('b', 'num', String(counts[i]))); d.appendChild(el('span', '', T.types[t])); box.appendChild(d); });
   } catch (e) { console.warn(e); $('acc-total').textContent = '—'; }
   try {
-    const snap = await F.getDocs(F.query(col, F.orderBy('createdAt', 'desc'), F.limit(20)));
+    const snap = await F.getDocs(F.query(col, F.orderBy('createdAt', 'desc'), F.limit(50)));
     const ul = $('acc-activity'); ul.textContent = '';
     if (snap.empty) ul.appendChild(el('li', 'muted', T.noActivity));
     snap.forEach((d) => {
@@ -110,6 +122,7 @@ async function load(fb, user) {
       li.appendChild(el('span', 'tag', T.types[x.type] || x.type));
       li.appendChild(el('span', 'a-title', x.title || '—'));
       li.appendChild(el('time', 'muted', x.createdAt && x.createdAt.toDate ? fmtDate(x.createdAt.toDate()) : ''));
+      const ob = el('button', 'copy secondary a-open', RL[0]); ob.type = 'button'; ob.onclick = () => reopen(d.id, ob); li.appendChild(ob);
       ul.appendChild(li);
     });
   } catch (e) { console.warn(e); $('acc-activity').textContent = ''; }

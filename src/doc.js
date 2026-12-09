@@ -112,6 +112,7 @@
     return gate.then(function (r) {
       if (!r.ok) { if (w) w.close(); showLimit(r); return false; }
       if (r.pro) o.watermark = false;
+      if (r.actId && A && A.saveDoc) A.saveDoc(r.actId, o);
       try { if (window.WorthlyTrack) window.WorthlyTrack('pdf', o.kind); } catch (e) {}
       if (w) { w.document.open(); w.document.write(pageHtml(o, true)); w.document.close(); }
       else viaIframe(o);
@@ -120,6 +121,12 @@
     }, function () { if (w) w.close(); toast(T.verifyFail); return false; });
   }
 
+  // Opens a saved document again (profile page). Does not count against the daily limit. w = a window opened by the click.
+  function reprint(o, w) {
+    var A = window.WorthlyAccount; if (A && A.premium) o.watermark = false;
+    if (w) { w.document.open(); w.document.write(pageHtml(o, true)); w.document.close(); } else viaIframe(o);
+  }
+
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {});
-  window.WorthlyDoc = { exportPdf: exportPdf, esc: esc, nl2br: nl2br, money: money, fill: fill, toast: toast, baseCss: BASE_CSS };
+  window.WorthlyDoc = { exportPdf: exportPdf, reprint: reprint, esc: esc, nl2br: nl2br, money: money, fill: fill, toast: toast, baseCss: BASE_CSS };
 })();
